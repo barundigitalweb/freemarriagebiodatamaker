@@ -1255,42 +1255,49 @@ export default function BiodataBuilder({
         const el = clonedDoc.getElementById('biodata-preview-sheet');
         if (!el) return;
 
+        // Disable CSS transitions before resizing so html2canvas measures exact updated bounds synchronously
+        el.style.transition = 'none';
+
         // Remove unuploaded "Add Photo" UI placeholder from exported PDF & HD Image
         el.querySelectorAll('.photo-placeholder-empty').forEach((node) => node.remove());
 
-        el.style.width = '580px';
-        el.style.maxWidth = '580px';
-        el.style.padding = '32px';
+        el.style.width = '660px';
+        el.style.minWidth = '660px';
+        el.style.maxWidth = '660px';
+        el.style.padding = '30px 32px';
         el.style.overflow = 'hidden';
         el.style.boxShadow = 'none';
 
-        // Prevent html2canvas from overlapping divider lines onto heading letters
+        // Prevent html2canvas from overlapping divider lines onto heading letters while keeping compact A4 proportion
         el.querySelectorAll('.section-heading-container, .section-title-container').forEach((node) => {
           const htmlEl = node as HTMLElement;
-          htmlEl.style.paddingBottom = '6px';
-          htmlEl.style.marginBottom = '8px';
+          htmlEl.style.paddingBottom = '4px';
+          htmlEl.style.marginBottom = '5px';
         });
 
         el.querySelectorAll('.section-heading-text').forEach((node) => {
           const htmlEl = node as HTMLElement;
-          htmlEl.style.paddingBottom = '4px';
-          htmlEl.style.lineHeight = '1.4';
+          htmlEl.style.paddingBottom = '2px';
+          htmlEl.style.lineHeight = '1.25';
           htmlEl.style.display = 'block';
         });
 
         el.querySelectorAll('.section-divider-line').forEach((node) => {
           const htmlEl = node as HTMLElement;
-          htmlEl.style.marginTop = '6px';
-          htmlEl.style.marginBottom = '6px';
+          htmlEl.style.marginTop = '4px';
+          htmlEl.style.marginBottom = '4px';
           htmlEl.style.display = 'block';
         });
 
         el.querySelectorAll('*').forEach((node) => {
           const htmlEl = node as HTMLElement;
           if (htmlEl.style) {
+            htmlEl.style.transition = 'none';
             htmlEl.style.webkitLineClamp = 'unset';
           }
         });
+
+        void el.offsetHeight;
       }
     });
   };
@@ -1554,7 +1561,7 @@ export default function BiodataBuilder({
                 <button
                   key={tmpl.id}
                   onClick={() => handleApplyTemplate(tmpl.id)}
-                  className={`p-2 rounded-xl border text-center transition flex flex-col items-center justify-between gap-1.5 relative group shrink-0 min-w-[108px] sm:min-w-0 snap-start ${
+                  className={`p-1.5 rounded-xl border text-center transition flex flex-col items-center justify-between gap-1.5 relative group shrink-0 min-w-[108px] sm:min-w-0 snap-start ${
                     selectedTemplate === tmpl.id
                       ? 'border-rose-600 bg-rose-50/70 ring-2 ring-rose-500/40 shadow-xs'
                       : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50'
@@ -1695,7 +1702,7 @@ export default function BiodataBuilder({
                     )}
                   </div>
                   <div className="w-full">
-                    <span className="text-[11px] font-bold text-slate-800 line-clamp-1 leading-tight block">
+                    <span className="text-[10px] font-bold text-slate-800 line-clamp-2 leading-tight block">
                       {tmpl.name.split(' (')[0]}
                     </span>
                     <span className="text-[9px] font-semibold text-rose-700 bg-rose-50 px-1 py-0.2 rounded mt-0.5 inline-block">
