@@ -641,8 +641,8 @@ function SmartSelectField({
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-1">
-        <label className={`block font-bold ${labelClassName}`}>{label}</label>
+      <div className="flex items-center justify-between gap-2 mb-1">
+        <label className={`block font-bold leading-tight ${labelClassName}`}>{label}</label>
         {isTypingCustom ? (
           <button
             type="button"
@@ -854,6 +854,9 @@ export default function BiodataBuilder({
             setSelectedTemplate(parsed.selectedTemplate);
           }
         }
+        if (parsed?.selectedFont && FONT_OPTIONS.some((f) => f.id === parsed.selectedFont)) {
+          setSelectedFont(parsed.selectedFont);
+        }
         if (parsed?.language) setLanguage(parsed.language);
       }
     } catch (e) {
@@ -869,13 +872,14 @@ export default function BiodataBuilder({
         JSON.stringify({
           data,
           selectedTemplate,
+          selectedFont,
           language
         })
       );
     } catch (e) {
       console.warn('Could not save draft to localStorage', e);
     }
-  }, [storageKey, data, selectedTemplate, language]);
+  }, [storageKey, data, selectedTemplate, selectedFont, language]);
 
   const handleApplyTemplate = (newTmplId: TemplateId) => {
     setSelectedTemplate(newTmplId);
@@ -1034,8 +1038,14 @@ export default function BiodataBuilder({
     }
 
     const reader = new FileReader();
+    reader.onerror = () => {
+      alert(language === 'bn' ? 'ছবিটি পড়া যায়নি। অনুগ্রহ করে JPG বা PNG ছবি চেষ্টা করুন।' : 'Could not read image file. Please try a JPG or PNG image.');
+    };
     reader.onload = (event) => {
       const img = new Image();
+      img.onerror = () => {
+        alert(language === 'bn' ? 'এই ছবির ফরম্যাটটি সাপোর্ট করছে না। অনুগ্রহ করে JPG বা PNG ছবি দিন।' : 'Unsupported image format (such as HEIC). Please upload a JPG, PNG, or WEBP photo.');
+      };
       img.onload = () => {
         // High quality Retina downscale to max 800px to ensure it fits safely in localStorage & renders crisp
         const canvas = document.createElement('canvas');
@@ -1078,6 +1088,7 @@ export default function BiodataBuilder({
       if (initialTitle) resetData.title = initialTitle;
       setData(resetData);
       setSelectedTemplate(isMuslim ? 'emerald-divine' : 'royal-maroon');
+      setSelectedFont('cinzel');
       localStorage.removeItem(storageKey);
     }
   };
@@ -1156,7 +1167,66 @@ export default function BiodataBuilder({
     const text = encodeURIComponent(
       `Create elegant, 100% Free Marriage Biodata with Photo without watermark or login: ${window.location.href}`
     );
-    window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+    window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank', 'noopener,noreferrer');
+  };
+
+  /**
+   * Renders the biodata preview sheet to an HD canvas using dynamic import.
+   * Ensures crisp font baselines, white backing (prevents black JPEG corners),
+   * and clipped container bounds for decorative SVGs.
+   */
+  const captureBiodataCanvas = async () => {
+    if (!biodataRef.current) return null;
+    if (typeof document !== 'undefined' && document.fonts) {
+      await document.fonts.ready;
+    }
+    const html2canvas = (await import('html2canvas')).default;
+
+    return html2canvas(biodataRef.current, {
+      scale: 2.5,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      windowWidth: 1200,
+      scrollX: 0,
+      scrollY: 0,
+      onclone: (clonedDoc) => {
+        const el = clonedDoc.getElementById('biodata-preview-sheet');
+        if (!el) return;
+        el.style.width = '520px';
+        el.style.maxWidth = '520px';
+        el.style.overflow = 'hidden';
+        el.style.borderRadius = '0px';
+        el.style.boxShadow = 'none';
+
+        // Prevent html2canvas from overlapping divider lines onto heading letters
+        el.querySelectorAll('.section-heading-container, .section-title-container').forEach((node) => {
+          const htmlEl = node as HTMLElement;
+          htmlEl.style.paddingBottom = '6px';
+          htmlEl.style.marginBottom = '8px';
+        });
+
+        el.querySelectorAll('.section-heading-text').forEach((node) => {
+          const htmlEl = node as HTMLElement;
+          htmlEl.style.paddingBottom = '4px';
+          htmlEl.style.lineHeight = '1.4';
+          htmlEl.style.display = 'block';
+        });
+
+        el.querySelectorAll('.section-divider-line').forEach((node) => {
+          const htmlEl = node as HTMLElement;
+          htmlEl.style.marginTop = '6px';
+          htmlEl.style.marginBottom = '6px';
+          htmlEl.style.display = 'block';
+        });
+
+        el.querySelectorAll('*').forEach((node) => {
+          const htmlEl = node as HTMLElement;
+          if (htmlEl.style) {
+            htmlEl.style.webkitLineClamp = 'unset';
+          }
+        });
+      }
+    });
   };
 
   // Dynamically Imported Export for Maximum Core Web Vitals Performance
@@ -1166,65 +1236,18 @@ export default function BiodataBuilder({
     setExportMessage(t.generatingImage);
 
     try {
-      if (typeof document !== 'undefined' && document.fonts) {
-        await document.fonts.ready;
-      }
-      const html2canvas = (await import('html2canvas')).default;
-      const confetti = (await import('canvas-confetti')).default;
-
-      const canvas = await html2canvas(biodataRef.current, {
-        scale: 2.5, // Crisp HD resolution
-        useCORS: true,
-        backgroundColor: null,
-        windowWidth: 1200,
-        scrollX: 0,
-        scrollY: 0,
-        onclone: (clonedDoc) => {
-          const el = clonedDoc.getElementById('biodata-preview-sheet');
-          if (el) {
-            el.style.width = '520px';
-            el.style.maxWidth = '520px';
-            el.style.overflow = 'visible';
-
-            // Prevent html2canvas from overlapping divider lines onto heading letters
-            const headingContainers = el.querySelectorAll('.section-heading-container, .section-title-container');
-            headingContainers.forEach((node) => {
-              const htmlEl = node as HTMLElement;
-              htmlEl.style.paddingBottom = '6px';
-              htmlEl.style.marginBottom = '8px';
-            });
-
-            const headingTexts = el.querySelectorAll('.section-heading-text');
-            headingTexts.forEach((node) => {
-              const htmlEl = node as HTMLElement;
-              htmlEl.style.paddingBottom = '4px';
-              htmlEl.style.lineHeight = '1.4';
-              htmlEl.style.display = 'block';
-            });
-
-            const dividerLines = el.querySelectorAll('.section-divider-line');
-            dividerLines.forEach((node) => {
-              const htmlEl = node as HTMLElement;
-              htmlEl.style.marginTop = '6px';
-              htmlEl.style.marginBottom = '6px';
-              htmlEl.style.display = 'block';
-            });
-
-            const allElements = el.querySelectorAll('*');
-            allElements.forEach((node) => {
-              const htmlEl = node as HTMLElement;
-              if (htmlEl.style) {
-                htmlEl.style.webkitLineClamp = 'unset';
-              }
-            });
-          }
-        }
-      });
+      const [canvas, confetti] = await Promise.all([
+        captureBiodataCanvas(),
+        import('canvas-confetti').then((m) => m.default)
+      ]);
+      if (!canvas) return;
 
       const link = document.createElement('a');
       link.download = `${data.fullName ? data.fullName.trim().replace(/\s+/g, '_') : 'Marriage'}_Biodata.png`;
       link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
       link.click();
+      document.body.removeChild(link);
 
       trackEvent('download_image', {
         event_category: 'conversion',
@@ -1256,61 +1279,12 @@ export default function BiodataBuilder({
     setExportMessage(t.generatingPdf);
 
     try {
-      if (typeof document !== 'undefined' && document.fonts) {
-        await document.fonts.ready;
-      }
-      const html2canvas = (await import('html2canvas')).default;
-      const { jsPDF } = await import('jspdf');
-      const confetti = (await import('canvas-confetti')).default;
-
-      const canvas = await html2canvas(biodataRef.current, {
-        scale: 2.5,
-        useCORS: true,
-        backgroundColor: null,
-        windowWidth: 1200,
-        scrollX: 0,
-        scrollY: 0,
-        onclone: (clonedDoc) => {
-          const el = clonedDoc.getElementById('biodata-preview-sheet');
-          if (el) {
-            el.style.width = '520px';
-            el.style.maxWidth = '520px';
-            el.style.overflow = 'visible';
-
-            // Prevent html2canvas from overlapping divider lines onto heading letters
-            const headingContainers = el.querySelectorAll('.section-heading-container, .section-title-container');
-            headingContainers.forEach((node) => {
-              const htmlEl = node as HTMLElement;
-              htmlEl.style.paddingBottom = '6px';
-              htmlEl.style.marginBottom = '8px';
-            });
-
-            const headingTexts = el.querySelectorAll('.section-heading-text');
-            headingTexts.forEach((node) => {
-              const htmlEl = node as HTMLElement;
-              htmlEl.style.paddingBottom = '4px';
-              htmlEl.style.lineHeight = '1.4';
-              htmlEl.style.display = 'block';
-            });
-
-            const dividerLines = el.querySelectorAll('.section-divider-line');
-            dividerLines.forEach((node) => {
-              const htmlEl = node as HTMLElement;
-              htmlEl.style.marginTop = '6px';
-              htmlEl.style.marginBottom = '6px';
-              htmlEl.style.display = 'block';
-            });
-
-            const allElements = el.querySelectorAll('*');
-            allElements.forEach((node) => {
-              const htmlEl = node as HTMLElement;
-              if (htmlEl.style) {
-                htmlEl.style.webkitLineClamp = 'unset';
-              }
-            });
-          }
-        }
-      });
+      const [canvas, { jsPDF }, confetti] = await Promise.all([
+        captureBiodataCanvas(),
+        import('jspdf'),
+        import('canvas-confetti').then((m) => m.default)
+      ]);
+      if (!canvas) return;
 
       const imgData = canvas.toDataURL('image/jpeg', 0.95);
       const pdf = new jsPDF('p', 'mm', 'a4');
@@ -1389,9 +1363,9 @@ export default function BiodataBuilder({
             <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-rose-600" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm sm:text-lg font-black text-slate-800 truncate">
+            <h2 className="text-sm sm:text-lg font-black text-slate-800 truncate">
               {t.appTitle}
-            </h3>
+            </h2>
             <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-1">
               {t.appSubtitle}
             </p>
@@ -1783,7 +1757,7 @@ export default function BiodataBuilder({
                   />
                 </div>
 
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-2.5">
                   <SmartSelectField
                     label={t.complexion}
                     value={data.complexion}
@@ -1933,7 +1907,7 @@ export default function BiodataBuilder({
                       />
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-2.5">
                       <SmartSelectField
                         label={t.rashi}
                         value={data.rashi}
@@ -2485,7 +2459,7 @@ export default function BiodataBuilder({
                         paddingBottom: '5px'
                       }}
                     >
-                      <h2
+                      <div
                         className={`section-heading-text text-xl sm:text-2xl font-black tracking-wide leading-tight ${
                           isDarkIslamic
                             ? 'text-amber-400'
@@ -2503,7 +2477,7 @@ export default function BiodataBuilder({
                         }}
                       >
                         {data.title}
-                      </h2>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -2528,12 +2502,12 @@ export default function BiodataBuilder({
                       )}
                     </RoyalMandalaRing>
                     <div>
-                      <h3 className="text-xl sm:text-2xl font-black text-amber-200 tracking-wide">
+                      <div className="text-xl sm:text-2xl font-black text-amber-200 tracking-wide">
                         {data.fullName || (language === 'bn' ? 'আপনার নাম' : 'Full Name')}
-                      </h3>
-                      {data.jobTitle && (
+                      </div>
+                      {(data.jobTitle || data.companyName) && (
                         <p className="text-xs font-bold text-amber-400 mt-0.5">
-                          {data.jobTitle} {data.companyName && `at ${data.companyName}`}
+                          {data.jobTitle && data.companyName ? `${data.jobTitle} at ${data.companyName}` : data.jobTitle || data.companyName}
                         </p>
                       )}
                       <p className="text-[11px] italic text-amber-300/80 mt-1 max-w-xs mx-auto">
@@ -2596,25 +2570,26 @@ export default function BiodataBuilder({
                       </div>
                       <div className={`text-xs font-semibold leading-normal break-words py-0.5 ${isDarkIslamic ? 'text-amber-200' : 'text-slate-600'}`}>
                         {data.dob && <span>{t.lblDob} {data.dob}</span>}
-                        {data.birthTime && <span> ({data.birthTime})</span>}
+                        {data.birthTime && <span>{data.dob ? ` (${data.birthTime})` : `${t.lblBirthTime} ${data.birthTime}`}</span>}
                       </div>
                       <div className={`text-xs leading-normal break-words py-0.5 ${isDarkIslamic ? 'text-amber-300/80' : 'text-slate-600'}`}>
                         {data.height && <span>{t.lblHeight} {data.height}</span>}
-                        {data.complexion && <span> • {t.lblComplexion} {data.complexion}</span>}
+                        {data.height && data.complexion && <span> • </span>}
+                        {data.complexion && <span>{t.lblComplexion} {data.complexion}</span>}
                       </div>
                       {data.education && (
                         <div className={`text-xs font-medium leading-normal break-words py-0.5 ${isDarkIslamic ? 'text-white' : 'text-slate-700'}`}>
                           {t.lblEducation} {data.education}
                         </div>
                       )}
-                      {data.jobTitle && (
+                      {(data.jobTitle || data.companyName) && (
                         <div
                           className={`text-xs font-bold leading-normal break-words py-0.5 ${isDarkIslamic ? 'text-amber-300' : ''}`}
                           style={{
                             color: !isDarkIslamic ? currentTemplate.primaryColor : undefined
                           }}
                         >
-                          {t.lblOccupation} {data.jobTitle} {data.companyName && `(${data.companyName})`}
+                          {t.lblOccupation} {data.jobTitle && data.companyName ? `${data.jobTitle} (${data.companyName})` : data.jobTitle || data.companyName}
                         </div>
                       )}
                     </div>
@@ -2680,12 +2655,12 @@ export default function BiodataBuilder({
                     </div>
                   )
                 ) : (
-                  (data.religion || data.caste || data.gotra || data.rashi || data.nakshatra || data.manglik) && (
+                  (data.religion || data.caste || data.subCaste || data.gotra || data.rashi || data.nakshatra || data.manglik) && (
                     <div className="space-y-1 text-xs relative z-10">
                       <SectionHeading title={t.horoscopeDetails} color={headingColor} borderColor={headingBorderColor} />
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
                         <KeyValueRow label={t.lblReligion} value={data.religion} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                        <KeyValueRow label={t.lblCaste} value={data.caste ? `${data.caste}${data.subCaste ? ` (${data.subCaste})` : ''}` : ''} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
+                        <KeyValueRow label={t.lblCaste} value={data.caste && data.subCaste ? `${data.caste} (${data.subCaste})` : data.caste || data.subCaste} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                         <KeyValueRow label={t.lblGotra} value={data.gotra} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                         <KeyValueRow label={t.lblRashi} value={data.rashi} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                         <KeyValueRow label={t.lblNakshatra} value={data.nakshatra} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
@@ -2699,9 +2674,9 @@ export default function BiodataBuilder({
                 <div className="space-y-1 text-xs relative z-10">
                   <SectionHeading title={t.educationDetails} color={headingColor} borderColor={headingBorderColor} />
                   <div className="space-y-1 text-[11px]">
-                    <KeyValueRow label={t.lblEducation} value={data.education ? `${data.education}${data.collegeUniversity ? ` (${data.collegeUniversity})` : ''}` : ''} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
+                    <KeyValueRow label={t.lblEducation} value={data.education && data.collegeUniversity ? `${data.education} (${data.collegeUniversity})` : data.education || data.collegeUniversity} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                     <KeyValueRow label={t.lblOccupation} value={data.occupation} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                    <KeyValueRow label={t.lblJobTitle} value={data.jobTitle ? `${data.jobTitle}${data.companyName ? ` at ${data.companyName}` : ''}` : ''} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
+                    <KeyValueRow label={t.lblJobTitle} value={data.jobTitle && data.companyName ? `${data.jobTitle} at ${data.companyName}` : data.jobTitle || data.companyName} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                     <KeyValueRow label={t.lblIncome} value={data.income} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                     <KeyValueRow label={t.lblWorkLocation} value={data.workLocation} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                   </div>
@@ -2785,10 +2760,10 @@ export default function BiodataBuilder({
 
               <button
                 onClick={shareOnWhatsApp}
-                className="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 font-semibold py-1 px-2 rounded-lg hover:bg-emerald-50 transition"
+                className="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 font-semibold py-1 px-2 rounded-lg hover:bg-emerald-50 transition cursor-pointer"
               >
                 <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Share on WhatsApp</span>
+                <span>Share Site on WhatsApp</span>
               </button>
             </div>
           </div>

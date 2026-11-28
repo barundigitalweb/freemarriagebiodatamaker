@@ -1,3 +1,6 @@
+# 301 Canonical Host Redirect (www -> non-www)
+https://www.freemarriagebiodatamaker.com/* https://freemarriagebiodatamaker.com/:splat 301
+
 # 301 Permanent Redirects for SEO Slug Upgrades
 /marathi-marriage-biodata-maker /marathi-marriage-biodata-format 301
 /bengali-marriage-biodata-maker /bengali-marriage-biodata-format 301

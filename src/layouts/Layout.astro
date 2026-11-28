@@ -28,7 +28,7 @@ const {
 } = Astro.props;
 
 const siteUrl = 'https://freemarriagebiodatamaker.com';
-const cleanPath = Astro.url.pathname.replace(/\/$/, '') || '';
+const cleanPath = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') || '';
 const canonicalUrl = canonical || (cleanPath ? `${siteUrl}${cleanPath}` : siteUrl);
 
 const schemaGraph: any[] = [
@@ -212,7 +212,7 @@ const schemaData = {
         .no-print,
         #template-gallery,
         #builder-form-card,
-        section:not(#builder),
+        section:not(.builder-section),
         .lg\:hidden {
           display: none !important;
         }
