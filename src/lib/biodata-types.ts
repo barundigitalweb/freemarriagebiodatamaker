@@ -60,10 +60,22 @@ export interface BiodataData {
 
   // Photo
   photoUrl: string | null;
+
+  // User-defined extra fields (Hobbies, Mama Details, Partner Preferences, etc.)
+  customFields?: CustomFieldItem[];
+}
+
+export interface CustomFieldItem {
+  id: string;
+  label: string;
+  value: string;
 }
 
 export type TemplateId =
   | 'royal-maroon'
+  | 'teal-mandap'
+  | 'pastel-bloom'
+  | 'indigo-imperial'
   | 'saffron-gold'
   | 'temple-gold'
   | 'ruby-crimson'
@@ -96,6 +108,36 @@ export const BIODATA_TEMPLATES: BiodataTemplate[] = [
     borderColor: '#b45309',
     bgGradient: 'from-[#380812] via-[#4a0518] to-[#28040d]',
     badge: 'Royal Imperial 👑'
+  },
+  {
+    id: 'teal-mandap',
+    name: 'Peacock Mandap Heritage (Marigold)',
+    description: 'Deep peacock-teal card adorned with festive marigold flower garlands, subtle lotus mandala watermark & warm gold type',
+    primaryColor: '#064e3b',
+    secondaryColor: '#fbbf24',
+    borderColor: '#f59e0b',
+    bgGradient: 'from-[#06383b] via-[#0a4a4e] to-[#05292b]',
+    badge: 'Mandap Teal 🌼'
+  },
+  {
+    id: 'pastel-bloom',
+    name: 'Blush Mint Botanical (Floral)',
+    description: 'Fresh mint-champagne wash with delicate watercolor rose sprays in opposite corners & optional circular portrait frame',
+    primaryColor: '#0f766e',
+    secondaryColor: '#e11d48',
+    borderColor: '#6ee7b7',
+    bgGradient: 'from-[#f0fdf8] via-[#ffffff] to-[#fdf2f8]',
+    badge: 'Floral Bride 🌸'
+  },
+  {
+    id: 'indigo-imperial',
+    name: 'Midnight Sapphire & Gold Crest',
+    description: 'Rich midnight indigo card featuring glowing antique gold borders, sacred Om crest & golden diamond flourish footer',
+    primaryColor: '#1e1b4b',
+    secondaryColor: '#facc15',
+    borderColor: '#eab308',
+    bgGradient: 'from-[#0c1438] via-[#131d4c] to-[#090f2b]',
+    badge: 'Midnight Gold ✨'
   },
   {
     id: 'saffron-gold',

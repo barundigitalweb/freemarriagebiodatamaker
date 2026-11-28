@@ -346,3 +346,187 @@ export function IslamicSapphireArch() {
     </div>
   );
 }
+
+/**
+ * Hand-crafted Marigold Flower Blossom helper SVG primitive for toran garlands
+ */
+function MarigoldBlossom({ cx, cy, r = 6 }: { cx: number; cy: number; r?: number }) {
+  return (
+    <g transform={`translate(${cx}, ${cy})`}>
+      <circle cx="0" cy="0" r={r} fill="#ea580c" />
+      <circle cx="0" cy="0" r={r * 0.78} fill="#f59e0b" />
+      <circle cx="0" cy="0" r={r * 0.52} fill="#fbbf24" />
+      <circle cx="0" cy="0" r={r * 0.24} fill="#fef08a" />
+    </g>
+  );
+}
+
+/**
+ * Hanging Marigold Toran Header for Peacock Mandap template (Original SVG art)
+ */
+export function MarigoldToranHeader() {
+  return (
+    <div className="w-full relative overflow-hidden pt-0 pb-1 text-center pointer-events-none select-none" aria-hidden="true">
+      <svg
+        viewBox="0 0 500 54"
+        className="w-full h-auto max-h-14 mx-auto"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        {/* Scalloped Leaf Garland Vines */}
+        <path
+          d="M0 4 Q83 28 166 4 Q250 32 334 4 Q417 28 500 4"
+          stroke="#10b981"
+          strokeWidth="2.2"
+          fill="none"
+        />
+        <path
+          d="M0 2 Q250 18 500 2"
+          stroke="#f59e0b"
+          strokeWidth="1"
+          strokeDasharray="3 3"
+          fill="none"
+          opacity="0.7"
+        />
+
+        {/* Side Hanging Floral Strings */}
+        <line x1="28" y1="12" x2="28" y2="48" stroke="#10b981" strokeWidth="1.5" />
+        <MarigoldBlossom cx={28} cy={22} r={5} />
+        <MarigoldBlossom cx={28} cy={35} r={5} />
+        <polygon points="28,43 24,51 32,51" fill="#fbbf24" />
+
+        <line x1="472" y1="12" x2="472" y2="48" stroke="#10b981" strokeWidth="1.5" />
+        <MarigoldBlossom cx={472} cy={22} r={5} />
+        <MarigoldBlossom cx={472} cy={35} r={5} />
+        <polygon points="472,43 468,51 476,51" fill="#fbbf24" />
+
+        {/* Garland Blossoms along Catenary Curves */}
+        <MarigoldBlossom cx={50} cy={14} r={5.5} />
+        <MarigoldBlossom cx={83} cy={17} r={6.5} />
+        <MarigoldBlossom cx={118} cy={14} r={5.5} />
+        <MarigoldBlossom cx={166} cy={6} r={5} />
+        <MarigoldBlossom cx={206} cy={16} r={6} />
+        <MarigoldBlossom cx={250} cy={19} r={7} />
+        <MarigoldBlossom cx={294} cy={16} r={6} />
+        <MarigoldBlossom cx={334} cy={6} r={5} />
+        <MarigoldBlossom cx={382} cy={14} r={5.5} />
+        <MarigoldBlossom cx={417} cy={17} r={6.5} />
+        <MarigoldBlossom cx={450} cy={14} r={5.5} />
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * Centered Subtle Lotus Mandala Watermark for Peacock Mandap Heritage
+ */
+export function TealMandalaWatermark() {
+  const petals = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+  return (
+    <div
+      className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 opacity-[0.09]"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 240 240" className="w-72 h-72 text-amber-300" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="120" cy="120" r="95" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 4" />
+        <circle cx="120" cy="120" r="72" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="120" cy="120" r="40" stroke="currentColor" strokeWidth="1.2" />
+        {petals.map((deg) => (
+          <g key={deg} transform={`rotate(${deg} 120 120)`}>
+            <path d="M120 26 Q134 55 120 82 Q106 55 120 26 Z" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.16" />
+            <circle cx="120" cy="18" r="2.5" fill="currentColor" />
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * Soft Watercolor-Style Botanical Rose Corner Sprays for Blush Mint Botanical (Original SVG)
+ */
+export function BotanicalCornerSprays() {
+  return (
+    <>
+      {/* Top-Right Watercolor Rose Bouquet */}
+      <div className="absolute -top-2 -right-2 w-36 h-36 pointer-events-none select-none z-0 opacity-90" aria-hidden="true">
+        <svg viewBox="0 0 160 160" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          {/* Soft Botanical Mint Leaves */}
+          <ellipse cx="90" cy="36" rx="22" ry="9" transform="rotate(-28 90 36)" fill="#10b981" fillOpacity="0.24" />
+          <ellipse cx="126" cy="72" rx="20" ry="9" transform="rotate(35 126 72)" fill="#059669" fillOpacity="0.22" />
+          <ellipse cx="70" cy="20" rx="16" ry="7" transform="rotate(-12 70 20)" fill="#34d399" fillOpacity="0.28" />
+          <ellipse cx="138" cy="100" rx="14" ry="6" transform="rotate(62 138 100)" fill="#10b981" fillOpacity="0.2" />
+          {/* Layered Watercolor Rose Blossom */}
+          <circle cx="114" cy="40" r="22" fill="#f43f5e" fillOpacity="0.2" />
+          <circle cx="110" cy="43" r="15" fill="#fb7185" fillOpacity="0.34" />
+          <circle cx="116" cy="38" r="9" fill="#e11d48" fillOpacity="0.4" />
+          <circle cx="114" cy="40" r="3" fill="#fbbf24" fillOpacity="0.85" />
+          {/* Secondary Bud */}
+          <circle cx="136" cy="56" r="11" fill="#f43f5e" fillOpacity="0.22" />
+          <circle cx="134" cy="57" r="6" fill="#be123c" fillOpacity="0.35" />
+          <circle cx="88" cy="22" r="9" fill="#fda4af" fillOpacity="0.4" />
+        </svg>
+      </div>
+
+      {/* Bottom-Left Symmetrical Rose Bouquet */}
+      <div className="absolute -bottom-2 -left-2 w-36 h-36 pointer-events-none select-none z-0 opacity-90" aria-hidden="true">
+        <svg viewBox="0 0 160 160" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="70" cy="124" rx="22" ry="9" transform="rotate(-28 70 124)" fill="#10b981" fillOpacity="0.24" />
+          <ellipse cx="34" cy="88" rx="20" ry="9" transform="rotate(35 34 88)" fill="#059669" fillOpacity="0.22" />
+          <ellipse cx="90" cy="140" rx="16" ry="7" transform="rotate(-12 90 140)" fill="#34d399" fillOpacity="0.28" />
+          <circle cx="46" cy="120" r="22" fill="#f43f5e" fillOpacity="0.2" />
+          <circle cx="50" cy="117" r="15" fill="#fb7185" fillOpacity="0.34" />
+          <circle cx="44" cy="122" r="9" fill="#e11d48" fillOpacity="0.4" />
+          <circle cx="46" cy="120" r="3" fill="#fbbf24" fillOpacity="0.85" />
+          <circle cx="24" cy="104" r="11" fill="#f43f5e" fillOpacity="0.22" />
+          <circle cx="26" cy="103" r="6" fill="#be123c" fillOpacity="0.35" />
+        </svg>
+      </div>
+    </>
+  );
+}
+
+/**
+ * Midnight Indigo & Antique Gold Floral Footer Flourish (Original SVG)
+ */
+export function IndigoGoldCrestFooter() {
+  return (
+    <div className="w-full relative overflow-hidden pt-2 text-center pointer-events-none select-none" aria-hidden="true">
+      <svg
+        viewBox="0 0 500 32"
+        className="w-full h-auto max-h-8 mx-auto text-amber-300 opacity-75"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M20 18 Q135 6 250 18 Q365 6 480 18" stroke="currentColor" strokeWidth="1.2" />
+        <path d="M50 22 Q150 14 250 22 Q350 14 450 22" stroke="currentColor" strokeWidth="0.7" strokeDasharray="2 3" />
+        {/* Center Diamond & Lotus Dots */}
+        <polygon points="250,7 256,16 250,25 244,16" fill="#fbbf24" />
+        <circle cx="228" cy="16" r="2.2" fill="currentColor" />
+        <circle cx="272" cy="16" r="2.2" fill="currentColor" />
+        <circle cx="140" cy="13" r="2" fill="currentColor" />
+        <circle cx="360" cy="13" r="2" fill="currentColor" />
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * Midnight Navy Top Sacred Emblem Crest (Original SVG)
+ */
+export function MidnightOmCrest({ headerText }: { headerText: string }) {
+  return (
+    <div className="text-center pb-1.5 relative z-10">
+      <div className="inline-flex items-center justify-center gap-2.5 mb-1">
+        <span className="h-[1px] w-10 sm:w-14 bg-amber-400/50"></span>
+        <div className="w-9 h-9 rounded-full border border-amber-400/70 bg-indigo-950/80 flex items-center justify-center text-amber-300 text-lg font-serif shadow-sm">
+          ॐ
+        </div>
+        <span className="h-[1px] w-10 sm:w-14 bg-amber-400/50"></span>
+      </div>
+      <div className="text-xs sm:text-sm font-extrabold tracking-widest uppercase text-amber-300">
+        {headerText}
+      </div>
+    </div>
+  );
+}

@@ -21,7 +21,12 @@ import {
   RoyalMandalaRing,
   CornerFiligree,
   TempleDeepamWatermark,
-  IslamicSapphireArch
+  IslamicSapphireArch,
+  MarigoldToranHeader,
+  TealMandalaWatermark,
+  BotanicalCornerSprays,
+  IndigoGoldCrestFooter,
+  MidnightOmCrest
 } from './BiodataDecorations';
 import {
   User,
@@ -44,7 +49,10 @@ import {
   MessageCircle,
   Edit3,
   ArrowRight,
-  Type
+  Type,
+  Plus,
+  Circle,
+  Square
 } from 'lucide-react';
 
 export type BiodataFormatType = 'general' | 'muslim' | 'bengali' | 'marathi' | 'hindu';
@@ -759,6 +767,7 @@ export default function BiodataBuilder({
     isMuslim ? 'emerald-divine' : 'royal-maroon'
   );
   const [selectedFont, setSelectedFont] = useState<FontStyleId>('cinzel');
+  const [photoShape, setPhotoShape] = useState<'auto' | 'rect' | 'circle'>('auto');
   const currentFont = useMemo(
     () => FONT_OPTIONS.find((f) => f.id === selectedFont) || FONT_OPTIONS[0],
     [selectedFont]
@@ -775,7 +784,13 @@ export default function BiodataBuilder({
   // Available templates strictly segmented by community context (Option B)
   const availableTemplates = useMemo(() => {
     if (isMuslim) {
-      return BIODATA_TEMPLATES.filter((tmpl) => tmpl.id !== 'saffron-gold' && tmpl.id !== 'temple-gold');
+      return BIODATA_TEMPLATES.filter(
+        (tmpl) =>
+          tmpl.id !== 'saffron-gold' &&
+          tmpl.id !== 'temple-gold' &&
+          tmpl.id !== 'teal-mandap' &&
+          tmpl.id !== 'indigo-imperial'
+      );
     }
     // For General, Hindu, Marathi, Bengali: Never show Islamic Nikah template
     return BIODATA_TEMPLATES.filter((tmpl) => tmpl.id !== 'emerald-divine' && tmpl.id !== 'sapphire-noor');
@@ -848,7 +863,13 @@ export default function BiodataBuilder({
           // If on non-muslim format and saved template was emerald-divine or sapphire-noor, reset to royal-maroon
           if (!isMuslim && (parsed.selectedTemplate === 'emerald-divine' || parsed.selectedTemplate === 'sapphire-noor')) {
             setSelectedTemplate('royal-maroon');
-          } else if (isMuslim && (parsed.selectedTemplate === 'saffron-gold' || parsed.selectedTemplate === 'temple-gold')) {
+          } else if (
+            isMuslim &&
+            (parsed.selectedTemplate === 'saffron-gold' ||
+              parsed.selectedTemplate === 'temple-gold' ||
+              parsed.selectedTemplate === 'teal-mandap' ||
+              parsed.selectedTemplate === 'indigo-imperial')
+          ) {
             setSelectedTemplate('emerald-divine');
           } else {
             setSelectedTemplate(parsed.selectedTemplate);
@@ -856,6 +877,9 @@ export default function BiodataBuilder({
         }
         if (parsed?.selectedFont && FONT_OPTIONS.some((f) => f.id === parsed.selectedFont)) {
           setSelectedFont(parsed.selectedFont);
+        }
+        if (parsed?.photoShape === 'auto' || parsed?.photoShape === 'rect' || parsed?.photoShape === 'circle') {
+          setPhotoShape(parsed.photoShape);
         }
         if (parsed?.language) setLanguage(parsed.language);
       }
@@ -873,13 +897,14 @@ export default function BiodataBuilder({
           data,
           selectedTemplate,
           selectedFont,
+          photoShape,
           language
         })
       );
     } catch (e) {
       console.warn('Could not save draft to localStorage', e);
     }
-  }, [storageKey, data, selectedTemplate, selectedFont, language]);
+  }, [storageKey, data, selectedTemplate, selectedFont, photoShape, language]);
 
   const handleApplyTemplate = (newTmplId: TemplateId) => {
     setSelectedTemplate(newTmplId);
@@ -915,7 +940,9 @@ export default function BiodataBuilder({
         newTmplId === 'saffron-gold' ||
         newTmplId === 'temple-gold' ||
         newTmplId === 'ruby-crimson' ||
-        newTmplId === 'royal-maroon'
+        newTmplId === 'royal-maroon' ||
+        newTmplId === 'teal-mandap' ||
+        newTmplId === 'indigo-imperial'
       ) {
         const isMuslimMotto =
           prev.headerText?.includes('بِسْمِ') || prev.headerText?.includes('Bismillah');
@@ -1028,6 +1055,34 @@ export default function BiodataBuilder({
     setData((prev) => ({ ...prev, [field]: value }));
   };
 
+  const addCustomField = (defaultLabel = '', defaultValue = '') => {
+    setData((prev) => ({
+      ...prev,
+      customFields: [
+        ...(prev.customFields || []),
+        {
+          id: `cf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          label: defaultLabel,
+          value: defaultValue
+        }
+      ]
+    }));
+  };
+
+  const updateCustomField = (id: string, key: 'label' | 'value', val: string) => {
+    setData((prev) => ({
+      ...prev,
+      customFields: (prev.customFields || []).map((cf) => (cf.id === id ? { ...cf, [key]: val } : cf))
+    }));
+  };
+
+  const removeCustomField = (id: string) => {
+    setData((prev) => ({
+      ...prev,
+      customFields: (prev.customFields || []).filter((cf) => cf.id !== id)
+    }));
+  };
+
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -1089,6 +1144,7 @@ export default function BiodataBuilder({
       setData(resetData);
       setSelectedTemplate(isMuslim ? 'emerald-divine' : 'royal-maroon');
       setSelectedFont('cinzel');
+      setPhotoShape('auto');
       localStorage.removeItem(storageKey);
     }
   };
@@ -1143,7 +1199,8 @@ export default function BiodataBuilder({
         secondaryPhone: '',
         email: '',
         address: '',
-        photoUrl: null
+        photoUrl: null,
+        customFields: []
       });
     }
   };
@@ -1598,6 +1655,34 @@ export default function BiodataBuilder({
                           <span className="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
                         </div>
                         <div className="w-8 h-0.5 bg-blue-300/60 rounded"></div>
+                      </div>
+                    )}
+                    {tmpl.id === 'teal-mandap' && (
+                      <div className="w-full h-11 rounded-lg border border-amber-400 bg-gradient-to-b from-[#06383b] to-[#05292b] flex flex-col items-center justify-center p-1 relative overflow-hidden shadow-2xs">
+                        <div className="w-full h-1 bg-gradient-to-r from-orange-500 via-amber-400 to-orange-500 rounded-full opacity-90"></div>
+                        <div className="w-4 h-4 rounded-full border border-amber-300 bg-teal-950 flex items-center justify-center my-0.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                        </div>
+                        <div className="w-8 h-0.5 bg-amber-300/60 rounded"></div>
+                      </div>
+                    )}
+                    {tmpl.id === 'pastel-bloom' && (
+                      <div className="w-full h-11 rounded-lg border border-emerald-300 bg-gradient-to-br from-[#f0fdf8] via-white to-[#fdf2f8] flex flex-col items-center justify-center p-1 relative overflow-hidden shadow-2xs">
+                        <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-rose-400/70"></span>
+                        <span className="absolute bottom-0.5 left-0.5 w-2.5 h-2.5 rounded-full bg-rose-400/70"></span>
+                        <div className="w-4 h-4 rounded-full border border-rose-400 bg-rose-50 flex items-center justify-center my-0.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
+                        </div>
+                        <div className="w-8 h-0.5 bg-teal-600/50 rounded"></div>
+                      </div>
+                    )}
+                    {tmpl.id === 'indigo-imperial' && (
+                      <div className="w-full h-11 rounded-lg border border-amber-400 bg-gradient-to-b from-[#0c1438] to-[#090f2b] flex flex-col items-center justify-center p-1 relative overflow-hidden shadow-2xs">
+                        <span className="text-[8px] leading-none text-amber-300 font-serif">ॐ</span>
+                        <div className="w-4 h-4 rounded border border-amber-400/80 bg-indigo-950 flex items-center justify-center my-0.5">
+                          <span className="w-1.5 h-1.5 bg-amber-300 rounded-full"></span>
+                        </div>
+                        <div className="w-8 h-0.5 bg-amber-400/60 rounded"></div>
                       </div>
                     )}
                   </div>
@@ -2080,7 +2165,7 @@ export default function BiodataBuilder({
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <SmartSelectField
                     label={t.familyType}
                     value={data.familyType}
@@ -2089,16 +2174,31 @@ export default function BiodataBuilder({
                     placeholder="Select family type..."
                     customPlaceholder="Type family type..."
                   />
-                  <div>
-                    <label className="block font-bold text-slate-700 mb-1">{t.nativePlace}</label>
-                    <input
-                      type="text"
-                      value={data.nativePlace}
-                      onChange={(e) => handleInputChange('nativePlace', e.target.value)}
-                      placeholder={isMuslim ? "Hyderabad, Telangana" : "Burdwan, WB / Pune, MH"}
-                      className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 outline-none focus:border-rose-600 focus:bg-white"
-                    />
-                  </div>
+                  <SmartSelectField
+                    label="Family Values"
+                    value={data.familyValues}
+                    options={[
+                      'Moderate / Cultured',
+                      'Traditional',
+                      'Liberal & Modern',
+                      'Religious / Value-Driven',
+                      'Orthodox / Traditional'
+                    ]}
+                    onChange={(val) => handleInputChange('familyValues', val)}
+                    placeholder="Select family values..."
+                    customPlaceholder="Type family values..."
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">{t.nativePlace}</label>
+                  <input
+                    type="text"
+                    value={data.nativePlace}
+                    onChange={(e) => handleInputChange('nativePlace', e.target.value)}
+                    placeholder={isMuslim ? "Hyderabad, Telangana" : "Burdwan, WB / Pune, MH"}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 outline-none focus:border-rose-600 focus:bg-white"
+                  />
                 </div>
               </div>
             )}
@@ -2202,6 +2302,35 @@ export default function BiodataBuilder({
                   )}
                 </div>
 
+                {/* Photo Frame Style Picker */}
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <span className="font-bold text-slate-700 text-xs">Photo Frame Style:</span>
+                  <div className="inline-flex bg-white p-1 rounded-lg border border-slate-200 gap-1">
+                    {[
+                      { id: 'auto' as const, label: 'Auto (Theme)' },
+                      { id: 'rect' as const, label: 'Portrait Box', icon: Square },
+                      { id: 'circle' as const, label: 'Circle Frame', icon: Circle }
+                    ].map((opt) => {
+                      const Icon = opt.icon;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setPhotoShape(opt.id)}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
+                            photoShape === opt.id
+                              ? 'bg-rose-700 text-white shadow-2xs'
+                              : 'text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          {Icon && <Icon className="w-3 h-3" />}
+                          <span>{opt.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-emerald-800 text-[11px] flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>
@@ -2210,6 +2339,74 @@ export default function BiodataBuilder({
                 </div>
               </div>
             )}
+
+            {/* Custom / Additional Details Builder (Hobbies, Mama Details, Expectations, etc.) */}
+            <div className="pt-3 mt-3 border-t border-slate-200 space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-slate-700 flex items-center gap-1.5">
+                  <Plus className="w-3.5 h-3.5 text-rose-600" />
+                  <span>Extra Fields (Hobbies, Expectations, Mama, etc.)</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => addCustomField('', '')}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 hover:text-white bg-rose-50 hover:bg-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg transition cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Add Custom Field</span>
+                </button>
+              </div>
+
+              {/* 1-Tap Quick Custom Presets */}
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { label: 'Hobbies', sample: 'Travelling, Reading & Music' },
+                  { label: 'Partner Expectations', sample: 'Well-educated & family-oriented' },
+                  { label: 'Maternal Uncle (Mama)', sample: '' },
+                  { label: 'Property / Residence', sample: 'Own Residential House' }
+                ].map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => addCustomField(preset.label, preset.sample)}
+                    className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 transition cursor-pointer"
+                  >
+                    + {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              {(data.customFields || []).length > 0 && (
+                <div className="space-y-2 pt-1">
+                  {(data.customFields || []).map((cf) => (
+                    <div key={cf.id} className="grid grid-cols-[1fr_1.4fr_auto] gap-2 items-center bg-slate-50 p-2 rounded-lg border border-slate-200">
+                      <input
+                        type="text"
+                        value={cf.label}
+                        onChange={(e) => updateCustomField(cf.id, 'label', e.target.value)}
+                        placeholder="Field Title (e.g. Hobbies)"
+                        className="bg-white border border-slate-300 rounded px-2 py-1.5 text-xs font-semibold outline-none focus:border-rose-600"
+                      />
+                      <input
+                        type="text"
+                        value={cf.value}
+                        onChange={(e) => updateCustomField(cf.id, 'value', e.target.value)}
+                        placeholder="Details / Value..."
+                        className="bg-white border border-slate-300 rounded px-2 py-1.5 text-xs outline-none focus:border-rose-600"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeCustomField(cf.id)}
+                        className="p-1.5 text-slate-400 hover:text-rose-700 rounded hover:bg-rose-50 transition cursor-pointer"
+                        title="Remove custom field"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Mobile Bottom Quick-Jump to Preview Button */}
@@ -2301,6 +2498,38 @@ export default function BiodataBuilder({
                 </button>
               ))}
             </div>
+
+            {/* Compact Photo Frame Shape Switcher */}
+            <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">
+              <span className="font-bold text-slate-600 flex items-center gap-1">
+                <ImageIcon className="w-3 h-3 text-rose-600" />
+                <span>Photo Frame:</span>
+              </span>
+              <div className="inline-flex bg-slate-100 p-0.5 rounded-lg gap-0.5">
+                {[
+                  { id: 'auto' as const, label: 'Auto' },
+                  { id: 'rect' as const, label: 'Portrait Box', icon: Square },
+                  { id: 'circle' as const, label: 'Circle Frame', icon: Circle }
+                ].map((opt) => {
+                  const Icon = opt.icon;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setPhotoShape(opt.id)}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold transition cursor-pointer ${
+                        photoShape === opt.id
+                          ? 'bg-rose-700 text-white shadow-2xs'
+                          : 'text-slate-600 hover:bg-white'
+                      }`}
+                    >
+                      {Icon && <Icon className="w-2.5 h-2.5" />}
+                      <span>{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           {/* THE ACTUAL PRINTABLE / EXPORTABLE BIODATA SHEET */}
@@ -2308,18 +2537,21 @@ export default function BiodataBuilder({
             const isEmeraldIslamic = selectedTemplate === 'emerald-divine';
             const isSapphireIslamic = selectedTemplate === 'sapphire-noor';
             const isDarkIslamic = isEmeraldIslamic || isSapphireIslamic;
+            const isTealMandap = selectedTemplate === 'teal-mandap';
+            const isPastelBloom = selectedTemplate === 'pastel-bloom';
+            const isIndigoImperial = selectedTemplate === 'indigo-imperial';
             const isSaffronHindu = selectedTemplate === 'saffron-gold';
             const isTempleGold = selectedTemplate === 'temple-gold';
             const isRubyCrimson = selectedTemplate === 'ruby-crimson';
             const isLavenderLuxe = selectedTemplate === 'lavender-blossom';
             const isRoyalMaroon = selectedTemplate === 'royal-maroon';
+            const isDarkTheme = isDarkIslamic || isTealMandap || isIndigoImperial || isRoyalMaroon;
+            const useCirclePhoto =
+              photoShape === 'circle' || (photoShape === 'auto' && (isRoyalMaroon || isPastelBloom));
 
-            // Theme Styling Tokens
+            // Theme Styling Tokens (Preserve user fontFamily on every theme)
             let sheetClasses = `w-full max-w-[520px] rounded-xl shadow-2xl border-2 sm:border-4 p-3.5 sm:p-8 space-y-3 sm:space-y-4 transition-all duration-200 relative overflow-hidden`;
-            let sheetInlineStyle: React.CSSProperties = {
-              borderColor: currentTemplate.borderColor,
-              fontFamily: currentFont.fontFamily
-            };
+            let borderHex = currentTemplate.borderColor;
 
             let headingColor = currentTemplate.primaryColor;
             let headingBorderColor = currentTemplate.secondaryColor;
@@ -2330,7 +2562,7 @@ export default function BiodataBuilder({
 
             if (isEmeraldIslamic) {
               sheetClasses += ' bg-gradient-to-b from-[#092d2d] via-[#0e3a3a] to-[#072424] text-emerald-100 border-[#d4af37]';
-              sheetInlineStyle = { borderColor: '#d4af37' };
+              borderHex = '#d4af37';
               headingColor = '#facc15';
               headingBorderColor = 'rgba(250, 204, 21, 0.4)';
               labelColor = 'text-amber-300 font-medium';
@@ -2339,16 +2571,43 @@ export default function BiodataBuilder({
               photoBorder = '#facc15';
             } else if (isSapphireIslamic) {
               sheetClasses += ' bg-gradient-to-b from-[#0a192f] via-[#112240] to-[#071324] text-blue-100 border-blue-400';
-              sheetInlineStyle = { borderColor: '#60a5fa' };
+              borderHex = '#60a5fa';
               headingColor = '#facc15';
               headingBorderColor = 'rgba(250, 204, 21, 0.4)';
               labelColor = 'text-amber-300 font-medium';
               colonColor = 'text-amber-400 font-bold';
               valueColor = 'text-white font-semibold';
               photoBorder = '#facc15';
+            } else if (isTealMandap) {
+              sheetClasses += ' bg-gradient-to-b from-[#06383b] via-[#0a4a4e] to-[#05292b] text-amber-50 border-amber-400';
+              borderHex = '#f59e0b';
+              headingColor = '#fbbf24';
+              headingBorderColor = 'rgba(251, 191, 36, 0.45)';
+              labelColor = 'text-amber-300 font-medium';
+              colonColor = 'text-amber-400 font-bold';
+              valueColor = 'text-white font-semibold';
+              photoBorder = '#fbbf24';
+            } else if (isPastelBloom) {
+              sheetClasses += ' bg-gradient-to-br from-[#f0fdf8] via-[#ffffff] to-[#fdf2f8] text-slate-800 border-emerald-300 shadow-emerald-900/10';
+              borderHex = '#6ee7b7';
+              headingColor = '#0f766e';
+              headingBorderColor = 'rgba(225, 29, 72, 0.35)';
+              labelColor = 'text-teal-950 font-bold';
+              colonColor = 'text-rose-500 font-bold';
+              valueColor = 'text-slate-800 font-medium';
+              photoBorder = '#f43f5e';
+            } else if (isIndigoImperial) {
+              sheetClasses += ' bg-gradient-to-b from-[#0c1438] via-[#131d4c] to-[#090f2b] text-slate-100 border-amber-400';
+              borderHex = '#eab308';
+              headingColor = '#facc15';
+              headingBorderColor = 'rgba(250, 204, 21, 0.45)';
+              labelColor = 'text-amber-300 font-medium';
+              colonColor = 'text-amber-400 font-bold';
+              valueColor = 'text-white font-semibold';
+              photoBorder = '#facc15';
             } else if (isSaffronHindu) {
               sheetClasses += ' bg-[#fcf9f2] text-slate-800 border-amber-600/90 shadow-amber-900/10';
-              sheetInlineStyle = { borderColor: '#c2410c' };
+              borderHex = '#c2410c';
               headingColor = '#7c2d12';
               headingBorderColor = 'rgba(194, 65, 12, 0.4)';
               labelColor = 'text-amber-950 font-bold';
@@ -2357,7 +2616,7 @@ export default function BiodataBuilder({
               photoBorder = '#d97706';
             } else if (isTempleGold) {
               sheetClasses += ' bg-[#fffdf9] text-amber-950 border-amber-600 shadow-amber-900/10';
-              sheetInlineStyle = { borderColor: '#ca8a04' };
+              borderHex = '#ca8a04';
               headingColor = '#854d0e';
               headingBorderColor = 'rgba(202, 138, 4, 0.4)';
               labelColor = 'text-amber-900 font-bold';
@@ -2366,7 +2625,7 @@ export default function BiodataBuilder({
               photoBorder = '#ca8a04';
             } else if (isRubyCrimson) {
               sheetClasses += ' bg-[#fffaf8] text-slate-900 border-rose-700 shadow-rose-900/10';
-              sheetInlineStyle = { borderColor: '#be123c' };
+              borderHex = '#be123c';
               headingColor = '#9f1239';
               headingBorderColor = 'rgba(225, 29, 72, 0.4)';
               labelColor = 'text-rose-950 font-bold';
@@ -2375,7 +2634,7 @@ export default function BiodataBuilder({
               photoBorder = '#e11d48';
             } else if (isLavenderLuxe) {
               sheetClasses += ' bg-[#faf5ff] text-slate-900 border-purple-400 shadow-purple-900/10';
-              sheetInlineStyle = { borderColor: '#a855f7' };
+              borderHex = '#a855f7';
               headingColor = '#581c87';
               headingBorderColor = 'rgba(168, 85, 247, 0.4)';
               labelColor = 'text-purple-950 font-bold';
@@ -2384,7 +2643,7 @@ export default function BiodataBuilder({
               photoBorder = '#a855f7';
             } else if (isRoyalMaroon) {
               sheetClasses += ' bg-gradient-to-b from-[#380812] via-[#4a0518] to-[#28040d] text-amber-100 border-amber-500';
-              sheetInlineStyle = { borderColor: '#f59e0b' };
+              borderHex = '#f59e0b';
               headingColor = '#fde047';
               headingBorderColor = 'rgba(245, 158, 11, 0.4)';
               labelColor = 'text-amber-300 font-medium';
@@ -2394,6 +2653,11 @@ export default function BiodataBuilder({
             } else {
               sheetClasses += ` bg-white ${currentTemplate.bgGradient}`;
             }
+
+            const sheetInlineStyle: React.CSSProperties = {
+              borderColor: borderHex,
+              fontFamily: currentFont.fontFamily
+            };
 
             return (
               <div
@@ -2407,6 +2671,20 @@ export default function BiodataBuilder({
 
                 {/* 1b. Islamic Sapphire Noor Top Arch & Crescent */}
                 {isSapphireIslamic && <IslamicSapphireArch />}
+
+                {/* 1c. Peacock Mandap Marigold Toran & Lotus Watermark */}
+                {isTealMandap && (
+                  <>
+                    <MarigoldToranHeader />
+                    <TealMandalaWatermark />
+                  </>
+                )}
+
+                {/* 1d. Blush Mint Botanical Rose Corners */}
+                {isPastelBloom && <BotanicalCornerSprays />}
+
+                {/* 1e. Indigo Imperial Gold Corners */}
+                {isIndigoImperial && <CornerFiligree />}
 
                 {/* 2. Hindu Saffron Ganesha Watermark & Corner Filigrees */}
                 {isSaffronHindu && (
@@ -2433,11 +2711,29 @@ export default function BiodataBuilder({
                 {/* Top Auspicious Header Text */}
                 {isSaffronHindu ? (
                   <HinduCalligraphyHeader headerText={data.headerText} />
+                ) : isIndigoImperial ? (
+                  <div className="text-center relative z-10">
+                    <MidnightOmCrest headerText={data.headerText} />
+                    <div
+                      className="section-title-container pb-1 mb-2"
+                      style={{
+                        borderBottom: `2px solid ${headingBorderColor}`,
+                        paddingBottom: '5px'
+                      }}
+                    >
+                      <div
+                        className="section-heading-text text-xl sm:text-2xl font-black tracking-wide leading-tight text-amber-200"
+                        style={{ paddingBottom: '2px', display: 'block' }}
+                      >
+                        {data.title}
+                      </div>
+                    </div>
+                  </div>
                 ) : (
                   <div className="text-center relative z-10">
                     <div
                       className={`text-xs sm:text-sm font-extrabold tracking-widest uppercase mb-1 ${
-                        isDarkIslamic
+                        isDarkTheme
                           ? 'text-amber-300'
                           : isRoyalMaroon
                           ? 'text-amber-300'
@@ -2445,7 +2741,7 @@ export default function BiodataBuilder({
                       }`}
                       style={{
                         color:
-                          !isDarkIslamic && !isRoyalMaroon
+                          !isDarkTheme && !isRoyalMaroon
                             ? currentTemplate.secondaryColor
                             : undefined
                       }}
@@ -2461,7 +2757,7 @@ export default function BiodataBuilder({
                     >
                       <div
                         className={`section-heading-text text-xl sm:text-2xl font-black tracking-wide leading-tight ${
-                          isDarkIslamic
+                          isDarkTheme
                             ? 'text-amber-400'
                             : isRoyalMaroon
                             ? 'text-amber-200'
@@ -2469,7 +2765,7 @@ export default function BiodataBuilder({
                         }`}
                         style={{
                           color:
-                            !isDarkIslamic && !isRoyalMaroon
+                            !isDarkTheme && !isRoyalMaroon
                               ? currentTemplate.primaryColor
                               : undefined,
                           paddingBottom: '2px',
@@ -2482,8 +2778,8 @@ export default function BiodataBuilder({
                   </div>
                 )}
 
-                {/* Royal Centered Mandala Avatar Variant (Image 2 Style) */}
-                {isRoyalMaroon ? (
+                {/* Royal Centered Mandala Avatar Variant */}
+                {isRoyalMaroon && photoShape !== 'rect' ? (
                   <div className="text-center pt-1 pb-2 space-y-2 relative z-10">
                     <RoyalMandalaRing>
                       {data.photoUrl ? (
@@ -2544,12 +2840,12 @@ export default function BiodataBuilder({
                     </div>
                   </div>
                 ) : (
-                  /* Standard Top-Right Photo Layout (Image 1 & Image 3 Style) */
+                  /* Standard Top-Right Photo Layout */
                   <div className="flex items-start justify-between gap-4 pt-1 relative z-10">
                     <div className="flex-1 space-y-1">
                       <div
                         className={`text-lg sm:text-xl font-black tracking-tight leading-snug break-words ${
-                          isDarkIslamic
+                          isDarkTheme
                             ? 'text-amber-300'
                             : isSaffronHindu
                             ? 'text-amber-950'
@@ -2561,32 +2857,32 @@ export default function BiodataBuilder({
                         }`}
                         style={{
                           color:
-                            !isDarkIslamic && !isSaffronHindu && !isTempleGold && !isRubyCrimson
+                            !isDarkTheme && !isSaffronHindu && !isTempleGold && !isRubyCrimson
                               ? currentTemplate.primaryColor
                               : undefined
                         }}
                       >
                         {data.fullName || (language === 'bn' ? 'আপনার নাম' : 'Full Name')}
                       </div>
-                      <div className={`text-xs font-semibold leading-normal break-words py-0.5 ${isDarkIslamic ? 'text-amber-200' : 'text-slate-600'}`}>
+                      <div className={`text-xs font-semibold leading-normal break-words py-0.5 ${isDarkTheme ? 'text-amber-200' : 'text-slate-600'}`}>
                         {data.dob && <span>{t.lblDob} {data.dob}</span>}
                         {data.birthTime && <span>{data.dob ? ` (${data.birthTime})` : `${t.lblBirthTime} ${data.birthTime}`}</span>}
                       </div>
-                      <div className={`text-xs leading-normal break-words py-0.5 ${isDarkIslamic ? 'text-amber-300/80' : 'text-slate-600'}`}>
+                      <div className={`text-xs leading-normal break-words py-0.5 ${isDarkTheme ? 'text-amber-300/80' : 'text-slate-600'}`}>
                         {data.height && <span>{t.lblHeight} {data.height}</span>}
                         {data.height && data.complexion && <span> • </span>}
                         {data.complexion && <span>{t.lblComplexion} {data.complexion}</span>}
                       </div>
                       {data.education && (
-                        <div className={`text-xs font-medium leading-normal break-words py-0.5 ${isDarkIslamic ? 'text-white' : 'text-slate-700'}`}>
+                        <div className={`text-xs font-medium leading-normal break-words py-0.5 ${isDarkTheme ? 'text-white' : 'text-slate-700'}`}>
                           {t.lblEducation} {data.education}
                         </div>
                       )}
                       {(data.jobTitle || data.companyName) && (
                         <div
-                          className={`text-xs font-bold leading-normal break-words py-0.5 ${isDarkIslamic ? 'text-amber-300' : ''}`}
+                          className={`text-xs font-bold leading-normal break-words py-0.5 ${isDarkTheme ? 'text-amber-300' : ''}`}
                           style={{
-                            color: !isDarkIslamic ? currentTemplate.primaryColor : undefined
+                            color: !isDarkTheme ? currentTemplate.primaryColor : undefined
                           }}
                         >
                           {t.lblOccupation} {data.jobTitle && data.companyName ? `${data.jobTitle} (${data.companyName})` : data.jobTitle || data.companyName}
@@ -2594,11 +2890,15 @@ export default function BiodataBuilder({
                       )}
                     </div>
 
-                    {/* Photo Box */}
+                    {/* Photo Box (Portrait Rectangle or Circle Frame) */}
                     {data.photoUrl ? (
                       <div
-                        className={`w-20 h-28 min-[380px]:w-24 min-[380px]:h-32 sm:w-28 sm:h-36 rounded-xl overflow-hidden border-2 shadow-md shrink-0 ${
-                          isDarkIslamic ? 'ring-2 ring-amber-400/30' : ''
+                        className={`${
+                          useCirclePhoto
+                            ? 'w-24 h-24 sm:w-28 sm:h-28 rounded-full'
+                            : 'w-20 h-28 min-[380px]:w-24 min-[380px]:h-32 sm:w-28 sm:h-36 rounded-xl'
+                        } overflow-hidden border-2 shadow-md shrink-0 ${
+                          isDarkTheme ? 'ring-2 ring-amber-400/30' : isPastelBloom ? 'ring-2 ring-rose-200/70' : ''
                         }`}
                         style={{ borderColor: photoBorder }}
                       >
@@ -2610,14 +2910,18 @@ export default function BiodataBuilder({
                       </div>
                     ) : (
                       <div
-                        className={`w-20 h-28 min-[380px]:w-24 min-[380px]:h-32 sm:w-28 sm:h-36 rounded-xl border-2 border-dashed flex flex-col items-center justify-center text-center p-2 shrink-0 ${
-                          isDarkIslamic
+                        className={`${
+                          useCirclePhoto
+                            ? 'w-24 h-24 sm:w-28 sm:h-28 rounded-full'
+                            : 'w-20 h-28 min-[380px]:w-24 min-[380px]:h-32 sm:w-28 sm:h-36 rounded-xl'
+                        } border-2 border-dashed flex flex-col items-center justify-center text-center p-2 shrink-0 ${
+                          isDarkTheme
                             ? 'border-amber-400/60 bg-slate-900/40 text-amber-300/70'
                             : 'border-slate-300 bg-slate-50/50 text-slate-400'
                         }`}
                         style={{
                           borderColor:
-                            !isDarkIslamic ? currentTemplate.secondaryColor : undefined
+                            !isDarkTheme ? currentTemplate.secondaryColor : undefined
                         }}
                       >
                         <ImageIcon className="w-6 h-6 mb-1 opacity-50" />
@@ -2693,6 +2997,7 @@ export default function BiodataBuilder({
                     <KeyValueRow label={t.lblBrothers} value={data.totalBrothers} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                     <KeyValueRow label={t.lblSisters} value={data.totalSisters} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                     <KeyValueRow label={t.lblFamilyType} value={data.familyType} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
+                    <KeyValueRow label="Family Values:" value={data.familyValues} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                     <KeyValueRow label={t.lblNativePlace} value={data.nativePlace} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                   </div>
                 </div>
@@ -2709,8 +3014,30 @@ export default function BiodataBuilder({
                   </div>
                 </div>
 
-                {/* Bottom Islamic Floral Border */}
+                {/* Section 6: Custom Additional Details (only if user added non-empty extra fields) */}
+                {(data.customFields || []).some((cf) => cf.label.trim() && cf.value.trim()) && (
+                  <div className="space-y-1 text-xs relative z-10">
+                    <SectionHeading title="Additional Details" color={headingColor} borderColor={headingBorderColor} />
+                    <div className="space-y-1 text-[11px]">
+                      {(data.customFields || [])
+                        .filter((cf) => cf.label.trim() && cf.value.trim())
+                        .map((cf) => (
+                          <KeyValueRow
+                            key={cf.id}
+                            label={`${cf.label.replace(/:$/, '')}:`}
+                            value={cf.value}
+                            labelColor={labelColor}
+                            colonColor={colonColor}
+                            valueColor={valueColor}
+                          />
+                        ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Bottom Decorative Footers */}
                 {isEmeraldIslamic && <IslamicFloralFooter />}
+                {isIndigoImperial && <IndigoGoldCrestFooter />}
               </div>
             );
           })()}

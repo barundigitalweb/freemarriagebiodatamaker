@@ -65,7 +65,7 @@ const schemaGraph: any[] = [
       '100% Free with zero hidden charges',
       'Zero watermark on exported PDF and Image',
       'Client-side 100% on-device data privacy',
-      '11 Cultural templates including Velvet Maroon, Vedic Ivory, Temple Gold, Sindoor Crimson, and Nikah Special',
+      '14 Cultural templates including Velvet Maroon, Vedic Ivory, Temple Gold, Peacock Mandap Heritage, Blush Mint Botanical, Midnight Sapphire & Gold Crest, and Nikah Special',
       'Instant print-ready A4 PDF & WhatsApp HD image export'
     ],
     'offers': {
@@ -298,6 +298,15 @@ const schemaData = {
         #biodata-preview-sheet img {
           max-height: 28mm !important;
           object-fit: cover !important;
+        }
+
+        #biodata-preview-sheet .rounded-full {
+          max-height: 28mm !important;
+        }
+
+        #biodata-preview-sheet .rounded-full:has(> img) {
+          width: 26mm !important;
+          height: 26mm !important;
         }
       }
     </style>
