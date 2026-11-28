@@ -64,6 +64,7 @@ export interface FontOption {
   name: string;
   badge: string;
   fontFamily: string;
+  headingFontFamily?: string;
   description: string;
 }
 
@@ -71,9 +72,10 @@ export const FONT_OPTIONS: FontOption[] = [
   {
     id: 'cinzel',
     name: 'Royal Serif',
-    badge: 'Cinzel',
-    fontFamily: "'Cinzel', 'Noto Serif Devanagari', 'Noto Serif Bengali', 'Amiri', serif",
-    description: 'Traditional & Majestic'
+    badge: 'Cinzel + Serif',
+    headingFontFamily: "'Cinzel', 'Noto Serif Devanagari', 'Noto Serif Bengali', 'Amiri', serif",
+    fontFamily: "'Playfair Display', Georgia, 'Noto Serif Devanagari', 'Noto Serif Bengali', 'Amiri', serif",
+    description: 'Majestic Headings & Crisp Serif Body'
   },
   {
     id: 'playfair',
@@ -104,7 +106,7 @@ function KeyValueRow({
   labelColor = 'text-slate-700 font-bold',
   colonColor = 'text-slate-400 font-bold',
   valueColor = 'text-slate-900 font-medium',
-  labelWidth = 'w-20 min-[360px]:w-24 sm:w-28'
+  labelWidth = 'w-24 min-[360px]:w-28 sm:w-[116px]'
 }: {
   label: string;
   value?: string;
@@ -114,10 +116,11 @@ function KeyValueRow({
   labelWidth?: string;
 }) {
   if (!value) return null;
+  const cleanLabel = label.replace(/[:：]\s*$/, '');
   return (
-    <div className="flex text-[11px] items-baseline leading-normal py-0.5">
-      <span className={`${labelWidth} ${labelColor} shrink-0`}>{label}</span>
-      <span className={`${colonColor} mr-1.5 shrink-0`}>:</span>
+    <div className="flex text-[11px] items-baseline leading-snug py-[1.5px]">
+      <span className={`${labelWidth} ${labelColor} shrink-0 pr-1`}>{cleanLabel}</span>
+      <span className={`${colonColor} mr-2 shrink-0`}>:</span>
       <span className={`${valueColor} break-words flex-1`}>{value}</span>
     </div>
   );
@@ -126,11 +129,13 @@ function KeyValueRow({
 function SectionHeading({
   title,
   color,
-  borderColor
+  borderColor,
+  fontFamily
 }: {
   title: string;
   color: string;
   borderColor: string;
+  fontFamily?: string;
 }) {
   return (
     <div
@@ -143,7 +148,7 @@ function SectionHeading({
     >
       <div
         className="section-heading-text font-bold text-[11px] tracking-wider uppercase leading-normal"
-        style={{ color, paddingBottom: '2px', display: 'block' }}
+        style={{ color, fontFamily, paddingBottom: '2px', display: 'block' }}
       >
         {title}
       </div>
@@ -1249,10 +1254,14 @@ export default function BiodataBuilder({
       onclone: (clonedDoc) => {
         const el = clonedDoc.getElementById('biodata-preview-sheet');
         if (!el) return;
-        el.style.width = '520px';
-        el.style.maxWidth = '520px';
+
+        // Remove unuploaded "Add Photo" UI placeholder from exported PDF & HD Image
+        el.querySelectorAll('.photo-placeholder-empty').forEach((node) => node.remove());
+
+        el.style.width = '580px';
+        el.style.maxWidth = '580px';
+        el.style.padding = '32px';
         el.style.overflow = 'hidden';
-        el.style.borderRadius = '0px';
         el.style.boxShadow = 'none';
 
         // Prevent html2canvas from overlapping divider lines onto heading letters
@@ -1347,19 +1356,18 @@ export default function BiodataBuilder({
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pageWidth = pdf.internal.pageSize.getWidth(); // 210mm
       const pageHeight = pdf.internal.pageSize.getHeight(); // 297mm
+      const marginX = 6; // Uniform 6mm A4 horizontal frame margin
+      const marginY = 6; // Uniform 6mm A4 top/bottom safe margin
+      const maxW = pageWidth - marginX * 2; // 198mm
+      const maxH = pageHeight - marginY * 2; // 285mm
 
-      let renderWidth = pageWidth;
-      let renderHeight = (canvas.height * pageWidth) / canvas.width;
+      const scale = Math.min(maxW / canvas.width, maxH / canvas.height);
+      const renderWidth = canvas.width * scale;
+      const renderHeight = canvas.height * scale;
+      const xOffset = (pageWidth - renderWidth) / 2;
+      const yOffset = marginY + Math.min(8, Math.max(0, (maxH - renderHeight) * 0.35));
 
-      if (renderHeight > pageHeight) {
-        const scale = pageHeight / renderHeight;
-        renderWidth = renderWidth * scale;
-        renderHeight = pageHeight;
-        const xOffset = (pageWidth - renderWidth) / 2;
-        pdf.addImage(imgData, 'JPEG', xOffset, 0, renderWidth, renderHeight);
-      } else {
-        pdf.addImage(imgData, 'JPEG', 0, 0, renderWidth, renderHeight);
-      }
+      pdf.addImage(imgData, 'JPEG', xOffset, yOffset, renderWidth, renderHeight);
 
       pdf.save(`${data.fullName ? data.fullName.trim().replace(/\s+/g, '_') : 'Marriage'}_Biodata.pdf`);
 
@@ -2434,7 +2442,7 @@ export default function BiodataBuilder({
           }`}
         >
           {/* Mobile Back-to-Edit Top Bar */}
-          <div className="no-print lg:hidden w-full max-w-[520px] mb-3 flex items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200 shadow-2xs">
+          <div className="no-print lg:hidden w-full max-w-[560px] mb-3 flex items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200 shadow-2xs">
             <button
               type="button"
               onClick={() => {
@@ -2452,7 +2460,7 @@ export default function BiodataBuilder({
             </span>
           </div>
 
-          <div className="no-print w-full flex items-center justify-between mb-3 px-2">
+          <div className="no-print w-full max-w-[560px] flex items-center justify-between mb-3 px-1">
             <span className="text-xs font-bold text-slate-500 uppercase flex items-center gap-1.5">
               <Eye className="w-4 h-4 text-rose-600" />
               {t.livePreview}
@@ -2463,7 +2471,7 @@ export default function BiodataBuilder({
           </div>
 
           {/* Interactive Font Style Selector in Live Screen Preview */}
-          <div className="no-print w-full max-w-[520px] mb-3 p-2.5 bg-white rounded-xl border border-slate-200 shadow-xs">
+          <div className="no-print w-full max-w-[560px] mb-3 p-2.5 bg-white rounded-xl border border-slate-200 shadow-xs">
             <div className="flex items-center justify-between mb-1.5 px-0.5">
               <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                 <Type className="w-3.5 h-3.5 text-rose-600" />
@@ -2479,7 +2487,7 @@ export default function BiodataBuilder({
                   key={f.id}
                   type="button"
                   onClick={() => setSelectedFont(f.id)}
-                  style={{ fontFamily: f.fontFamily }}
+                  style={{ fontFamily: f.headingFontFamily || f.fontFamily }}
                   className={`px-2 py-1.5 rounded-lg text-xs transition text-center truncate cursor-pointer ${
                     selectedFont === f.id
                       ? 'bg-rose-700 text-white shadow-xs ring-1 ring-rose-800'
@@ -2550,7 +2558,7 @@ export default function BiodataBuilder({
               photoShape === 'circle' || (photoShape === 'auto' && (isRoyalMaroon || isPastelBloom));
 
             // Theme Styling Tokens (Preserve user fontFamily on every theme)
-            let sheetClasses = `w-full max-w-[520px] rounded-xl shadow-2xl border-2 sm:border-4 p-3.5 sm:p-8 space-y-3 sm:space-y-4 transition-all duration-200 relative overflow-hidden`;
+            let sheetClasses = `w-full max-w-[560px] rounded-xl shadow-2xl border-2 sm:border-4 p-4 sm:p-8 space-y-2.5 sm:space-y-3 transition-all duration-200 relative overflow-hidden`;
             let borderHex = currentTemplate.borderColor;
 
             let headingColor = currentTemplate.primaryColor;
@@ -2654,6 +2662,7 @@ export default function BiodataBuilder({
               sheetClasses += ` bg-white ${currentTemplate.bgGradient}`;
             }
 
+            const headingFont = currentFont.headingFontFamily || currentFont.fontFamily;
             const sheetInlineStyle: React.CSSProperties = {
               borderColor: borderHex,
               fontFamily: currentFont.fontFamily
@@ -2710,9 +2719,11 @@ export default function BiodataBuilder({
 
                 {/* Top Auspicious Header Text */}
                 {isSaffronHindu ? (
-                  <HinduCalligraphyHeader headerText={data.headerText} />
+                  <div style={{ fontFamily: headingFont }}>
+                    <HinduCalligraphyHeader headerText={data.headerText} />
+                  </div>
                 ) : isIndigoImperial ? (
-                  <div className="text-center relative z-10">
+                  <div className="text-center relative z-10" style={{ fontFamily: headingFont }}>
                     <MidnightOmCrest headerText={data.headerText} />
                     <div
                       className="section-title-container pb-1 mb-2"
@@ -2723,14 +2734,14 @@ export default function BiodataBuilder({
                     >
                       <div
                         className="section-heading-text text-xl sm:text-2xl font-black tracking-wide leading-tight text-amber-200"
-                        style={{ paddingBottom: '2px', display: 'block' }}
+                        style={{ paddingBottom: '2px', display: 'block', fontFamily: headingFont }}
                       >
                         {data.title}
                       </div>
                     </div>
                   </div>
                 ) : (
-                  <div className="text-center relative z-10">
+                  <div className="text-center relative z-10" style={{ fontFamily: headingFont }}>
                     <div
                       className={`text-xs sm:text-sm font-extrabold tracking-widest uppercase mb-1 ${
                         isDarkTheme
@@ -2743,7 +2754,8 @@ export default function BiodataBuilder({
                         color:
                           !isDarkTheme && !isRoyalMaroon
                             ? currentTemplate.secondaryColor
-                            : undefined
+                            : undefined,
+                        fontFamily: headingFont
                       }}
                     >
                       {data.headerText}
@@ -2768,6 +2780,7 @@ export default function BiodataBuilder({
                             !isDarkTheme && !isRoyalMaroon
                               ? currentTemplate.primaryColor
                               : undefined,
+                          fontFamily: headingFont,
                           paddingBottom: '2px',
                           display: 'block'
                         }}
@@ -2781,24 +2794,38 @@ export default function BiodataBuilder({
                 {/* Royal Centered Mandala Avatar Variant */}
                 {isRoyalMaroon && photoShape !== 'rect' ? (
                   <div className="text-center pt-1 pb-2 space-y-2 relative z-10">
-                    <RoyalMandalaRing>
-                      {data.photoUrl ? (
+                    {data.photoUrl ? (
+                      <RoyalMandalaRing>
                         <img
                           src={data.photoUrl}
                           alt={data.fullName || 'Profile'}
                           className="w-full h-full object-cover"
                         />
-                      ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center text-amber-300/60 p-2">
-                          <ImageIcon className="w-8 h-8 mb-1 opacity-60 text-amber-300" />
-                          <span className="text-[10px] font-sans font-medium">
-                            {t.photoPlaceholder}
-                          </span>
-                        </div>
-                      )}
-                    </RoyalMandalaRing>
+                      </RoyalMandalaRing>
+                    ) : (
+                      <div
+                        className="photo-placeholder-empty no-print cursor-pointer hover:opacity-85 transition inline-block"
+                        title="Click to upload photo"
+                        onClick={() => {
+                          setActiveTab('photo');
+                          setMobileTab('edit');
+                        }}
+                      >
+                        <RoyalMandalaRing>
+                          <div className="w-full h-full flex flex-col items-center justify-center text-amber-300/60 p-2">
+                            <ImageIcon className="w-8 h-8 mb-1 opacity-60 text-amber-300" />
+                            <span className="text-[10px] font-sans font-medium">
+                              {t.photoPlaceholder}
+                            </span>
+                          </div>
+                        </RoyalMandalaRing>
+                      </div>
+                    )}
                     <div>
-                      <div className="text-xl sm:text-2xl font-black text-amber-200 tracking-wide">
+                      <div
+                        className="text-xl sm:text-2xl font-black text-amber-200 tracking-wide"
+                        style={{ fontFamily: headingFont }}
+                      >
                         {data.fullName || (language === 'bn' ? 'আপনার নাম' : 'Full Name')}
                       </div>
                       {(data.jobTitle || data.companyName) && (
@@ -2815,25 +2842,25 @@ export default function BiodataBuilder({
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1 text-[10px] text-amber-200/90 font-medium">
                       {data.dob && (
                         <div className="bg-amber-950/50 border border-amber-500/30 rounded-lg p-1.5 text-center">
-                          <span className="block text-amber-400 font-bold">{t.lblDob}</span>
+                          <span className="block text-amber-400 font-bold">{t.lblDob.replace(/[:：]\s*$/, '')}</span>
                           <span>{data.dob}</span>
                         </div>
                       )}
                       {data.height && (
                         <div className="bg-amber-950/50 border border-amber-500/30 rounded-lg p-1.5 text-center">
-                          <span className="block text-amber-400 font-bold">{t.lblHeight}</span>
+                          <span className="block text-amber-400 font-bold">{t.lblHeight.replace(/[:：]\s*$/, '')}</span>
                           <span>{data.height}</span>
                         </div>
                       )}
                       {data.education && (
                         <div className="bg-amber-950/50 border border-amber-500/30 rounded-lg p-1.5 text-center col-span-2 sm:col-span-1">
-                          <span className="block text-amber-400 font-bold">{t.lblEducation}</span>
+                          <span className="block text-amber-400 font-bold">{t.lblEducation.replace(/[:：]\s*$/, '')}</span>
                           <span className="break-words leading-tight">{data.education}</span>
                         </div>
                       )}
                       {data.birthPlace && (
                         <div className="bg-amber-950/50 border border-amber-500/30 rounded-lg p-1.5 text-center col-span-2 sm:col-span-1">
-                          <span className="block text-amber-400 font-bold">{t.lblBirthPlace}</span>
+                          <span className="block text-amber-400 font-bold">{t.lblBirthPlace.replace(/[:：]\s*$/, '')}</span>
                           <span className="break-words leading-tight">{data.birthPlace}</span>
                         </div>
                       )}
@@ -2859,7 +2886,8 @@ export default function BiodataBuilder({
                           color:
                             !isDarkTheme && !isSaffronHindu && !isTempleGold && !isRubyCrimson
                               ? currentTemplate.primaryColor
-                              : undefined
+                              : undefined,
+                          fontFamily: headingFont
                         }}
                       >
                         {data.fullName || (language === 'bn' ? 'আপনার নাম' : 'Full Name')}
@@ -2909,12 +2937,18 @@ export default function BiodataBuilder({
                         />
                       </div>
                     ) : (
-                      <div
-                        className={`${
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab('photo');
+                          setMobileTab('edit');
+                        }}
+                        title="Click to upload photo"
+                        className={`photo-placeholder-empty no-print ${
                           useCirclePhoto
                             ? 'w-24 h-24 sm:w-28 sm:h-28 rounded-full'
                             : 'w-20 h-28 min-[380px]:w-24 min-[380px]:h-32 sm:w-28 sm:h-36 rounded-xl'
-                        } border-2 border-dashed flex flex-col items-center justify-center text-center p-2 shrink-0 ${
+                        } border-2 border-dashed flex flex-col items-center justify-center text-center p-2 shrink-0 cursor-pointer hover:opacity-80 transition ${
                           isDarkTheme
                             ? 'border-amber-400/60 bg-slate-900/40 text-amber-300/70'
                             : 'border-slate-300 bg-slate-50/50 text-slate-400'
@@ -2926,15 +2960,15 @@ export default function BiodataBuilder({
                       >
                         <ImageIcon className="w-6 h-6 mb-1 opacity-50" />
                         <span className="text-[10px] font-sans font-medium">{t.photoPlaceholder}</span>
-                      </div>
+                      </button>
                     )}
                   </div>
                 )}
 
                 {/* Section 1: Personal & Physical Details */}
                 <div className="space-y-1 text-xs relative z-10">
-                  <SectionHeading title={t.personalDetails} color={headingColor} borderColor={headingBorderColor} />
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
+                  <SectionHeading title={t.personalDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[11px]">
                     <KeyValueRow label={t.lblBirthPlace} value={data.birthPlace} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                     <KeyValueRow label={t.lblBloodGroup} value={data.bloodGroup} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                     <KeyValueRow label={t.lblMotherTongue} value={data.motherTongue} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
@@ -2947,8 +2981,8 @@ export default function BiodataBuilder({
                 {isMuslim ? (
                   (data.religion || data.sect || data.caste || data.namaz || data.roza || data.quran) && (
                     <div className="space-y-1 text-xs relative z-10">
-                      <SectionHeading title={t.islamicDetails} color={headingColor} borderColor={headingBorderColor} />
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
+                      <SectionHeading title={t.islamicDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[11px]">
                         <KeyValueRow label={t.lblReligion} value={data.religion} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                         <KeyValueRow label={t.lblSect} value={data.sect} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                         <KeyValueRow label={t.lblBiradari} value={data.caste} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
@@ -2961,8 +2995,8 @@ export default function BiodataBuilder({
                 ) : (
                   (data.religion || data.caste || data.subCaste || data.gotra || data.rashi || data.nakshatra || data.manglik) && (
                     <div className="space-y-1 text-xs relative z-10">
-                      <SectionHeading title={t.horoscopeDetails} color={headingColor} borderColor={headingBorderColor} />
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
+                      <SectionHeading title={t.horoscopeDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[11px]">
                         <KeyValueRow label={t.lblReligion} value={data.religion} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                         <KeyValueRow label={t.lblCaste} value={data.caste && data.subCaste ? `${data.caste} (${data.subCaste})` : data.caste || data.subCaste} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                         <KeyValueRow label={t.lblGotra} value={data.gotra} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
@@ -2976,59 +3010,60 @@ export default function BiodataBuilder({
 
                 {/* Section 3: Education & Career Details */}
                 <div className="space-y-1 text-xs relative z-10">
-                  <SectionHeading title={t.educationDetails} color={headingColor} borderColor={headingBorderColor} />
-                  <div className="space-y-1 text-[11px]">
-                    <KeyValueRow label={t.lblEducation} value={data.education && data.collegeUniversity ? `${data.education} (${data.collegeUniversity})` : data.education || data.collegeUniversity} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                    <KeyValueRow label={t.lblOccupation} value={data.occupation} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                    <KeyValueRow label={t.lblJobTitle} value={data.jobTitle && data.companyName ? `${data.jobTitle} at ${data.companyName}` : data.jobTitle || data.companyName} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                    <KeyValueRow label={t.lblIncome} value={data.income} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                    <KeyValueRow label={t.lblWorkLocation} value={data.workLocation} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
+                  <SectionHeading title={t.educationDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} />
+                  <div className="space-y-0.5 text-[11px]">
+                    <KeyValueRow label={t.lblEducation} value={data.education && data.collegeUniversity ? `${data.education} (${data.collegeUniversity})` : data.education || data.collegeUniversity} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
+                    <KeyValueRow label={t.lblOccupation} value={data.occupation} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
+                    <KeyValueRow label={t.lblJobTitle} value={data.jobTitle && data.companyName ? `${data.jobTitle} at ${data.companyName}` : data.jobTitle || data.companyName} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
+                    <KeyValueRow label={t.lblIncome} value={data.income} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
+                    <KeyValueRow label={t.lblWorkLocation} value={data.workLocation} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
                   </div>
                 </div>
 
                 {/* Section 4: Family Details */}
                 <div className="space-y-1 text-xs relative z-10">
-                  <SectionHeading title={t.familyDetails} color={headingColor} borderColor={headingBorderColor} />
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
-                    <KeyValueRow label={t.lblFather} value={data.fatherName} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                    <KeyValueRow label={t.lblFatherOccupation} value={data.fatherOccupation} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                    <KeyValueRow label={t.lblMother} value={data.motherName} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                    <KeyValueRow label={t.lblMotherOccupation} value={data.motherOccupation} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                    <KeyValueRow label={t.lblBrothers} value={data.totalBrothers} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                    <KeyValueRow label={t.lblSisters} value={data.totalSisters} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                    <KeyValueRow label={t.lblFamilyType} value={data.familyType} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                    <KeyValueRow label="Family Values:" value={data.familyValues} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                    <KeyValueRow label={t.lblNativePlace} value={data.nativePlace} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
+                  <SectionHeading title={t.familyDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} />
+                  <div className="space-y-0.5 text-[11px]">
+                    <KeyValueRow label={t.lblFather} value={data.fatherName} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
+                    <KeyValueRow label={t.lblFatherOccupation} value={data.fatherOccupation} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
+                    <KeyValueRow label={t.lblMother} value={data.motherName} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
+                    <KeyValueRow label={t.lblMotherOccupation} value={data.motherOccupation} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
+                    <KeyValueRow label={t.lblBrothers} value={data.totalBrothers} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
+                    <KeyValueRow label={t.lblSisters} value={data.totalSisters} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
+                    <KeyValueRow label={t.lblFamilyType} value={data.familyType} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
+                    <KeyValueRow label="Family Values" value={data.familyValues} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
+                    <KeyValueRow label={t.lblNativePlace} value={data.nativePlace} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
                   </div>
                 </div>
 
                 {/* Section 5: Contact Details */}
                 <div className="space-y-1 text-xs relative z-10">
-                  <SectionHeading title={t.contactDetails} color={headingColor} borderColor={headingBorderColor} />
-                  <div className="space-y-1 text-[11px]">
-                    <KeyValueRow label={t.lblContactPerson} value={data.contactPerson} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                    <KeyValueRow label={t.lblPhone} value={data.primaryPhone} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                    <KeyValueRow label={t.lblAltPhone} value={data.secondaryPhone} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                    <KeyValueRow label={t.lblEmail} value={data.email} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
-                    <KeyValueRow label={t.lblAddress} value={data.address} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
+                  <SectionHeading title={t.contactDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} />
+                  <div className="space-y-0.5 text-[11px]">
+                    <KeyValueRow label={t.lblContactPerson} value={data.contactPerson} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
+                    <KeyValueRow label={t.lblPhone} value={data.primaryPhone} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
+                    <KeyValueRow label={t.lblAltPhone} value={data.secondaryPhone} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
+                    <KeyValueRow label={t.lblEmail} value={data.email} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
+                    <KeyValueRow label={t.lblAddress} value={data.address} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
                   </div>
                 </div>
 
                 {/* Section 6: Custom Additional Details (only if user added non-empty extra fields) */}
                 {(data.customFields || []).some((cf) => cf.label.trim() && cf.value.trim()) && (
                   <div className="space-y-1 text-xs relative z-10">
-                    <SectionHeading title="Additional Details" color={headingColor} borderColor={headingBorderColor} />
-                    <div className="space-y-1 text-[11px]">
+                    <SectionHeading title="Additional Details" color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} />
+                    <div className="space-y-0.5 text-[11px]">
                       {(data.customFields || [])
                         .filter((cf) => cf.label.trim() && cf.value.trim())
                         .map((cf) => (
                           <KeyValueRow
                             key={cf.id}
-                            label={`${cf.label.replace(/:$/, '')}:`}
+                            label={cf.label}
                             value={cf.value}
                             labelColor={labelColor}
                             colonColor={colonColor}
                             valueColor={valueColor}
+                            labelWidth="w-28 min-[380px]:w-36 sm:w-44"
                           />
                         ))}
                     </div>
@@ -3043,7 +3078,7 @@ export default function BiodataBuilder({
           })()}
 
           {/* Prominent Action & Download Card Directly Below A4 Preview Sheet */}
-          <div className="no-print w-full max-w-[520px] bg-white rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-200/90 mt-4 space-y-3">
+          <div className="no-print w-full max-w-[560px] bg-white rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-200/90 mt-4 space-y-3">
             <div className="flex items-center justify-between text-xs text-slate-500 font-medium px-0.5">
               <span className="flex items-center gap-1.5 text-emerald-700 font-bold">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
