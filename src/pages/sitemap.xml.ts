@@ -6,6 +6,7 @@ const pages = [
   { url: 'marathi-marriage-biodata-format', priority: '0.9', changefreq: 'weekly' },
   { url: 'bengali-marriage-biodata-format', priority: '0.9', changefreq: 'weekly' },
   { url: 'muslim-marriage-biodata-format', priority: '0.9', changefreq: 'weekly' },
+  { url: 'marriage-biodata-templates', priority: '0.9', changefreq: 'weekly' },
   { url: 'biodata-format-for-marriage', priority: '0.8', changefreq: 'weekly' },
   { url: 'about', priority: '0.5', changefreq: 'monthly' },
   { url: 'privacy-policy', priority: '0.5', changefreq: 'monthly' },

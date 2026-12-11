@@ -530,3 +530,238 @@ export function MidnightOmCrest({ headerText }: { headerText: string }) {
     </div>
   );
 }
+
+/**
+ * Flush Antique Gold Scalloped Lattice Valance Header (Original SVG)
+ */
+export function GoldenJaaliValance() {
+  const arches = [0, 75, 150, 225, 300, 375, 450, 525];
+  return (
+    <div className="w-auto -mx-4 -mt-4 sm:-mx-8 sm:-mt-8 mb-2 overflow-hidden pointer-events-none select-none relative z-10" aria-hidden="true">
+      <svg viewBox="0 0 600 56" className="w-full h-auto max-h-14 text-amber-700" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="600" height="6" fill="#d97706" fillOpacity="0.85" />
+        <line x1="0" y1="9" x2="600" y2="9" stroke="#b45309" strokeWidth="1" strokeOpacity="0.65" />
+        {arches.map((x) => (
+          <g key={x} transform={`translate(${x}, 0)`}>
+            {/* Scalloped outer curve */}
+            <path d="M0 9 Q37.5 42 75 9" stroke="#b45309" strokeWidth="1.4" fill="#f59e0b" fillOpacity="0.12" />
+            <path d="M8 9 Q37.5 34 67 9" stroke="#d97706" strokeWidth="0.9" strokeDasharray="2 2" fill="none" />
+            {/* Center Arch Petal & Drop */}
+            <path d="M37.5 14 Q43 22 37.5 30 Q32 22 37.5 14 Z" fill="#d97706" fillOpacity="0.55" />
+            <polygon points="37.5,35 41,42 37.5,48 34,42" fill="#b45309" fillOpacity="0.7" />
+            <circle cx="0" cy="20" r="2" fill="#d97706" />
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * Flush Slender Antique Gold Lace Footer Trim (Original SVG)
+ */
+export function GoldenJaaliFooter() {
+  const arches = [0, 75, 150, 225, 300, 375, 450, 525];
+  return (
+    <div className="w-auto -mx-4 -mb-4 sm:-mx-8 sm:-mb-8 mt-3 overflow-hidden pointer-events-none select-none relative z-10" aria-hidden="true">
+      <svg viewBox="0 0 600 20" className="w-full h-auto max-h-6 text-amber-700" fill="none" xmlns="http://www.w3.org/2000/svg">
+        {arches.map((x) => (
+          <path key={x} d={`M${x} 16 Q${x + 37.5} 4 ${x + 75} 16`} stroke="#b45309" strokeWidth="1.1" fill="#f59e0b" fillOpacity="0.1" />
+        ))}
+        <rect x="0" y="16" width="600" height="4" fill="#d97706" fillOpacity="0.8" />
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * Sky Matte Baroque Scrollwork Corners (Original SVG)
+ */
+export function AzureBaroqueCorners() {
+  return (
+    <>
+      <div className="absolute top-1.5 left-1.5 w-10 h-10 pointer-events-none select-none text-slate-800/80 z-10" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+          <path d="M4 44 C4 22 10 10 24 6 C30 4 36 8 34 13 C32 17 26 16 25 12" />
+          <path d="M6 26 C12 24 18 18 22 8" strokeWidth="1" />
+          <circle cx="13" cy="13" r="2.2" fill="currentColor" />
+          <circle cx="40" cy="6" r="1.5" fill="currentColor" />
+          <circle cx="6" cy="40" r="1.5" fill="currentColor" />
+        </svg>
+      </div>
+      <div className="absolute top-1.5 right-1.5 w-10 h-10 pointer-events-none select-none text-slate-800/80 scale-x-[-1] z-10" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+          <path d="M4 44 C4 22 10 10 24 6 C30 4 36 8 34 13 C32 17 26 16 25 12" />
+          <path d="M6 26 C12 24 18 18 22 8" strokeWidth="1" />
+          <circle cx="13" cy="13" r="2.2" fill="currentColor" />
+          <circle cx="40" cy="6" r="1.5" fill="currentColor" />
+          <circle cx="6" cy="40" r="1.5" fill="currentColor" />
+        </svg>
+      </div>
+      <div className="absolute bottom-1.5 left-1.5 w-10 h-10 pointer-events-none select-none text-slate-800/80 scale-y-[-1] z-10" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+          <path d="M4 44 C4 22 10 10 24 6 C30 4 36 8 34 13 C32 17 26 16 25 12" />
+          <path d="M6 26 C12 24 18 18 22 8" strokeWidth="1" />
+          <circle cx="13" cy="13" r="2.2" fill="currentColor" />
+          <circle cx="40" cy="6" r="1.5" fill="currentColor" />
+          <circle cx="6" cy="40" r="1.5" fill="currentColor" />
+        </svg>
+      </div>
+      <div className="absolute bottom-1.5 right-1.5 w-10 h-10 pointer-events-none select-none text-slate-800/80 scale-[-1] z-10" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+          <path d="M4 44 C4 22 10 10 24 6 C30 4 36 8 34 13 C32 17 26 16 25 12" />
+          <path d="M6 26 C12 24 18 18 22 8" strokeWidth="1" />
+          <circle cx="13" cy="13" r="2.2" fill="currentColor" />
+          <circle cx="40" cy="6" r="1.5" fill="currentColor" />
+          <circle cx="6" cy="40" r="1.5" fill="currentColor" />
+        </svg>
+      </div>
+    </>
+  );
+}
+
+/**
+ * Sapphire-Indigo Ink Botanical Sprays in Top-Left & Bottom-Right (Original SVG)
+ */
+export function IndigoWaterbloomSprays() {
+  const petals = [0, 72, 144, 216, 288];
+  return (
+    <>
+      <div className="absolute -top-2 -left-2 w-36 h-36 pointer-events-none select-none z-0 opacity-90" aria-hidden="true">
+        <svg viewBox="0 0 160 160" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          {/* Botanical Indigo Foliage */}
+          <ellipse cx="78" cy="24" rx="22" ry="8" transform="rotate(14 78 24)" fill="#6366f1" fillOpacity="0.2" />
+          <ellipse cx="26" cy="84" rx="20" ry="8" transform="rotate(68 26 84)" fill="#3b82f6" fillOpacity="0.2" />
+          <ellipse cx="58" cy="60" rx="18" ry="7" transform="rotate(40 58 60)" fill="#1e40af" fillOpacity="0.16" />
+          {/* Primary 5-Petal Cobalt Blossom */}
+          <g transform="translate(38, 38)">
+            {petals.map((deg) => (
+              <ellipse key={deg} cx="0" cy="-12" rx="9" ry="13" transform={`rotate(${deg})`} fill="#3b82f6" fillOpacity="0.32" />
+            ))}
+            {petals.map((deg) => (
+              <ellipse key={`in-${deg}`} cx="0" cy="-8" rx="5.5" ry="8.5" transform={`rotate(${deg + 36})`} fill="#1d4ed8" fillOpacity="0.36" />
+            ))}
+            <circle cx="0" cy="0" r="4" fill="#fbbf24" fillOpacity="0.9" />
+          </g>
+          {/* Secondary Blossom Bud */}
+          <g transform="translate(76, 44)">
+            {petals.map((deg) => (
+              <ellipse key={deg} cx="0" cy="-7" rx="5" ry="7" transform={`rotate(${deg})`} fill="#60a5fa" fillOpacity="0.34" />
+            ))}
+            <circle cx="0" cy="0" r="2.5" fill="#1e3a8a" fillOpacity="0.7" />
+          </g>
+          <circle cx="22" cy="108" r="7" fill="#93c5fd" fillOpacity="0.45" />
+          <circle cx="102" cy="18" r="6" fill="#818cf8" fillOpacity="0.35" />
+        </svg>
+      </div>
+
+      <div className="absolute -bottom-2 -right-2 w-36 h-36 pointer-events-none select-none z-0 opacity-90 rotate-180" aria-hidden="true">
+        <svg viewBox="0 0 160 160" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="78" cy="24" rx="22" ry="8" transform="rotate(14 78 24)" fill="#6366f1" fillOpacity="0.2" />
+          <ellipse cx="26" cy="84" rx="20" ry="8" transform="rotate(68 26 84)" fill="#3b82f6" fillOpacity="0.2" />
+          <g transform="translate(38, 38)">
+            {petals.map((deg) => (
+              <ellipse key={deg} cx="0" cy="-12" rx="9" ry="13" transform={`rotate(${deg})`} fill="#3b82f6" fillOpacity="0.32" />
+            ))}
+            {petals.map((deg) => (
+              <ellipse key={`in-${deg}`} cx="0" cy="-8" rx="5.5" ry="8.5" transform={`rotate(${deg + 36})`} fill="#1d4ed8" fillOpacity="0.36" />
+            ))}
+            <circle cx="0" cy="0" r="4" fill="#fbbf24" fillOpacity="0.9" />
+          </g>
+          <g transform="translate(76, 44)">
+            {petals.map((deg) => (
+              <ellipse key={deg} cx="0" cy="-7" rx="5" ry="7" transform={`rotate(${deg})`} fill="#60a5fa" fillOpacity="0.34" />
+            ))}
+            <circle cx="0" cy="0" r="2.5" fill="#1e3a8a" fillOpacity="0.7" />
+          </g>
+        </svg>
+      </div>
+    </>
+  );
+}
+
+/**
+ * Flush Nordic Slate-Blue Editorial Header Banner & Bottom Ribbon (Original SVG)
+ */
+export function SlateRibbonHeader({ headerText, fontFamily }: { headerText?: string; fontFamily?: string }) {
+  return (
+    <div className="w-auto -mx-4 -mt-4 sm:-mx-8 sm:-mt-8 mb-3 bg-[#475569] text-white px-6 py-3 text-center relative z-10 border-b-2 border-slate-300/60">
+      <div className="flex items-center justify-center gap-2.5">
+        <span className="h-[1px] w-10 bg-slate-300/50"></span>
+        <svg viewBox="0 0 24 24" className="w-4 h-4 text-slate-100" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+          <polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9" fill="currentColor" fillOpacity="0.25" />
+          <circle cx="12" cy="12" r="2" fill="currentColor" />
+        </svg>
+        <span className="h-[1px] w-10 bg-slate-300/50"></span>
+      </div>
+      {headerText && (
+        <div
+          className="text-xs sm:text-sm font-bold tracking-widest uppercase text-slate-100 mt-1"
+          style={{ fontFamily }}
+        >
+          {headerText}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SlateRibbonFooter() {
+  return (
+    <div className="w-auto -mx-4 -mb-4 sm:-mx-8 sm:-mb-8 mt-3 bg-[#475569] h-5 flex items-center justify-center relative z-10" aria-hidden="true">
+      <div className="flex items-center gap-2 opacity-70">
+        <span className="h-[1px] w-12 bg-slate-200"></span>
+        <span className="w-1.5 h-1.5 rotate-45 bg-slate-100"></span>
+        <span className="h-[1px] w-12 bg-slate-200"></span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Stepped Antique Bronze Geometric Meander Corner Fretwork (Original SVG)
+ */
+export function BronzeMeanderCorners() {
+  const cornerPath = (
+    <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square">
+      <path d="M4 40 V4 H40" />
+      <path d="M10 34 V10 H34" strokeWidth="1.2" />
+      <path d="M10 22 H18 V16 H14" strokeWidth="1.2" />
+      <path d="M22 10 V18 H16" strokeWidth="1.2" />
+    </svg>
+  );
+  return (
+    <>
+      <div className="absolute top-1.5 left-1.5 w-9 h-9 pointer-events-none select-none text-[#8b5e3c]/80 z-10" aria-hidden="true">{cornerPath}</div>
+      <div className="absolute top-1.5 right-1.5 w-9 h-9 pointer-events-none select-none text-[#8b5e3c]/80 scale-x-[-1] z-10" aria-hidden="true">{cornerPath}</div>
+      <div className="absolute bottom-1.5 left-1.5 w-9 h-9 pointer-events-none select-none text-[#8b5e3c]/80 scale-y-[-1] z-10" aria-hidden="true">{cornerPath}</div>
+      <div className="absolute bottom-1.5 right-1.5 w-9 h-9 pointer-events-none select-none text-[#8b5e3c]/80 scale-[-1] z-10" aria-hidden="true">{cornerPath}</div>
+    </>
+  );
+}
+
+/**
+ * Subtle Upper-Right Lotus Mandala Watermark for Terracotta Pill Heritage (Original SVG)
+ */
+export function TerracottaLotusCornerWatermark() {
+  const petals = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+  return (
+    <div className="absolute -top-10 -right-10 w-64 h-64 pointer-events-none select-none z-0 opacity-[0.14] text-teal-600" aria-hidden="true">
+      <svg viewBox="0 0 220 220" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="110" cy="110" r="88" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
+        <circle cx="110" cy="110" r="64" stroke="currentColor" strokeWidth="1.4" />
+        {petals.map((deg) => (
+          <path
+            key={deg}
+            d="M110 24 Q122 52 110 78 Q98 52 110 24 Z"
+            transform={`rotate(${deg} 110 110)`}
+            stroke="currentColor"
+            strokeWidth="1.1"
+            fill="currentColor"
+            fillOpacity="0.18"
+          />
+        ))}
+      </svg>
+    </div>
+  );
+}

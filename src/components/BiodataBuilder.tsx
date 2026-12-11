@@ -26,7 +26,15 @@ import {
   TealMandalaWatermark,
   BotanicalCornerSprays,
   IndigoGoldCrestFooter,
-  MidnightOmCrest
+  MidnightOmCrest,
+  GoldenJaaliValance,
+  GoldenJaaliFooter,
+  AzureBaroqueCorners,
+  IndigoWaterbloomSprays,
+  SlateRibbonHeader,
+  SlateRibbonFooter,
+  BronzeMeanderCorners,
+  TerracottaLotusCornerWatermark
 } from './BiodataDecorations';
 import {
   User,
@@ -130,13 +138,28 @@ function SectionHeading({
   title,
   color,
   borderColor,
-  fontFamily
+  fontFamily,
+  variant = 'underline'
 }: {
   title: string;
   color: string;
   borderColor: string;
   fontFamily?: string;
+  variant?: 'underline' | 'pill';
 }) {
+  if (variant === 'pill') {
+    return (
+      <div className="section-heading-container" style={{ marginBottom: '6px' }}>
+        <span
+          className="section-heading-pill inline-block rounded-full px-3.5 py-0.5 font-bold text-[10.5px] tracking-wider uppercase leading-snug text-white shadow-2xs"
+          style={{ backgroundColor: color, fontFamily }}
+        >
+          {title}
+        </span>
+      </div>
+    );
+  }
+
   return (
     <div
       className="section-heading-container"
@@ -794,7 +817,8 @@ export default function BiodataBuilder({
           tmpl.id !== 'saffron-gold' &&
           tmpl.id !== 'temple-gold' &&
           tmpl.id !== 'teal-mandap' &&
-          tmpl.id !== 'indigo-imperial'
+          tmpl.id !== 'indigo-imperial' &&
+          tmpl.id !== 'terracotta-pills'
       );
     }
     // For General, Hindu, Marathi, Bengali: Never show Islamic Nikah template
@@ -873,7 +897,8 @@ export default function BiodataBuilder({
             (parsed.selectedTemplate === 'saffron-gold' ||
               parsed.selectedTemplate === 'temple-gold' ||
               parsed.selectedTemplate === 'teal-mandap' ||
-              parsed.selectedTemplate === 'indigo-imperial')
+              parsed.selectedTemplate === 'indigo-imperial' ||
+              parsed.selectedTemplate === 'terracotta-pills')
           ) {
             setSelectedTemplate('emerald-divine');
           } else {
@@ -947,7 +972,8 @@ export default function BiodataBuilder({
         newTmplId === 'ruby-crimson' ||
         newTmplId === 'royal-maroon' ||
         newTmplId === 'teal-mandap' ||
-        newTmplId === 'indigo-imperial'
+        newTmplId === 'indigo-imperial' ||
+        newTmplId === 'terracotta-pills'
       ) {
         const isMuslimMotto =
           prev.headerText?.includes('بِسْمِ') || prev.headerText?.includes('Bismillah');
@@ -1033,28 +1059,29 @@ export default function BiodataBuilder({
     const handleTemplateSelect = (e: Event) => {
       const customEvent = e as CustomEvent<{ templateId: TemplateId }>;
       const newTmplId = customEvent.detail?.templateId;
-      if (newTmplId) {
+      if (newTmplId && availableTemplates.some((t) => t.id === newTmplId)) {
         handleApplyTemplate(newTmplId);
       }
     };
 
     window.addEventListener('select-biodata-template', handleTemplateSelect);
+    return () => {
+      window.removeEventListener('select-biodata-template', handleTemplateSelect);
+    };
+  }, [language, availableTemplates]);
 
-    // Also check URL parameters on load (e.g. ?template=emerald-divine)
+  // Apply ?template=<id> query parameter once on mount / format change
+  useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
       const urlTmpl = params.get('template') as TemplateId;
-      if (urlTmpl && BIODATA_TEMPLATES.some((t) => t.id === urlTmpl)) {
+      if (urlTmpl && availableTemplates.some((t) => t.id === urlTmpl)) {
         handleApplyTemplate(urlTmpl);
       }
     } catch (e) {
       // ignore
     }
-
-    return () => {
-      window.removeEventListener('select-biodata-template', handleTemplateSelect);
-    };
-  }, [language]);
+  }, [formatType, availableTemplates]);
 
   const handleInputChange = (field: keyof BiodataData, value: string) => {
     setData((prev) => ({ ...prev, [field]: value }));
@@ -1264,7 +1291,7 @@ export default function BiodataBuilder({
         el.style.width = '660px';
         el.style.minWidth = '660px';
         el.style.maxWidth = '660px';
-        el.style.padding = '30px 32px';
+        el.style.padding = '32px';
         el.style.overflow = 'hidden';
         el.style.boxShadow = 'none';
 
@@ -1698,6 +1725,61 @@ export default function BiodataBuilder({
                           <span className="w-1.5 h-1.5 bg-amber-300 rounded-full"></span>
                         </div>
                         <div className="w-8 h-0.5 bg-amber-400/60 rounded"></div>
+                      </div>
+                    )}
+                    {tmpl.id === 'terracotta-pills' && (
+                      <div className="w-full h-11 rounded-lg border-2 border-[#c2410c] bg-[#fffdf9] flex items-center justify-between px-1.5 py-1 relative overflow-hidden shadow-2xs">
+                        <div className="w-4 h-6 rounded border border-[#c2410c] bg-orange-50 shrink-0"></div>
+                        <div className="flex-1 pl-1.5 space-y-1">
+                          <div className="w-full h-1.5 rounded-full bg-[#7c2d12]"></div>
+                          <div className="w-3/4 h-1 bg-stone-300 rounded"></div>
+                          <div className="w-4/5 h-1.5 rounded-full bg-[#7c2d12]"></div>
+                        </div>
+                      </div>
+                    )}
+                    {tmpl.id === 'golden-jaali' && (
+                      <div className="w-full h-11 rounded-lg border border-amber-200 bg-[#fffef9] flex flex-col justify-between pb-1.5 relative overflow-hidden shadow-2xs">
+                        <div className="w-full h-2.5 bg-gradient-to-b from-amber-600/80 to-amber-300/30 border-b border-dashed border-amber-600/60"></div>
+                        <div className="px-2 space-y-1">
+                          <div className="w-10 h-1 bg-amber-800/70 rounded mx-auto"></div>
+                          <div className="w-12 h-0.5 bg-stone-300 rounded mx-auto"></div>
+                        </div>
+                      </div>
+                    )}
+                    {tmpl.id === 'azure-filigree' && (
+                      <div className="w-full h-11 rounded-lg border-[3px] border-[#bae6fd] bg-[#f8fcff] flex flex-col items-center justify-center p-1 relative overflow-hidden shadow-2xs">
+                        <div className="w-4 h-4 rounded-full border border-blue-600 bg-sky-100 flex items-center justify-center mb-0.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-blue-700"></span>
+                        </div>
+                        <div className="w-9 h-0.5 bg-blue-600/70 rounded"></div>
+                      </div>
+                    )}
+                    {tmpl.id === 'indigo-waterbloom' && (
+                      <div className="w-full h-11 rounded-lg border border-indigo-200 bg-gradient-to-br from-[#eef2ff] via-white to-[#eff6ff] flex flex-col items-center justify-center p-1 relative overflow-hidden shadow-2xs">
+                        <span className="absolute -top-0.5 -left-0.5 w-3 h-3 rounded-full bg-blue-600/45"></span>
+                        <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-indigo-600/45"></span>
+                        <div className="w-9 h-1 bg-indigo-900/70 rounded mb-1"></div>
+                        <div className="w-11 h-0.5 bg-slate-300 rounded"></div>
+                      </div>
+                    )}
+                    {tmpl.id === 'slate-ribbon' && (
+                      <div className="w-full h-11 rounded-lg border border-slate-300 bg-white flex flex-col justify-between relative overflow-hidden shadow-2xs">
+                        <div className="w-full h-2.5 bg-[#475569]"></div>
+                        <div className="px-2 space-y-1 my-auto">
+                          <div className="w-9 h-1 bg-slate-700 rounded mx-auto"></div>
+                          <div className="w-11 h-0.5 bg-slate-300 rounded mx-auto"></div>
+                        </div>
+                        <div className="w-full h-1.5 bg-[#475569]"></div>
+                      </div>
+                    )}
+                    {tmpl.id === 'bronze-meander' && (
+                      <div className="w-full h-11 rounded-lg border border-[#a18068] bg-[#fdfbf7] flex flex-col items-center justify-center p-1 relative overflow-hidden shadow-2xs">
+                        <span className="absolute top-1 left-1 w-2 h-2 border-t-2 border-l-2 border-[#8b5e3c]"></span>
+                        <span className="absolute top-1 right-1 w-2 h-2 border-t-2 border-r-2 border-[#8b5e3c]"></span>
+                        <span className="absolute bottom-1 left-1 w-2 h-2 border-b-2 border-l-2 border-[#8b5e3c]"></span>
+                        <span className="absolute bottom-1 right-1 w-2 h-2 border-b-2 border-r-2 border-[#8b5e3c]"></span>
+                        <div className="w-9 h-1 bg-[#6b4423] rounded mb-1"></div>
+                        <div className="w-7 h-0.5 bg-stone-300 rounded"></div>
                       </div>
                     )}
                   </div>
@@ -2555,6 +2637,12 @@ export default function BiodataBuilder({
             const isTealMandap = selectedTemplate === 'teal-mandap';
             const isPastelBloom = selectedTemplate === 'pastel-bloom';
             const isIndigoImperial = selectedTemplate === 'indigo-imperial';
+            const isTerracottaPills = selectedTemplate === 'terracotta-pills';
+            const isGoldenJaali = selectedTemplate === 'golden-jaali';
+            const isAzureFiligree = selectedTemplate === 'azure-filigree';
+            const isIndigoWaterbloom = selectedTemplate === 'indigo-waterbloom';
+            const isSlateRibbon = selectedTemplate === 'slate-ribbon';
+            const isBronzeMeander = selectedTemplate === 'bronze-meander';
             const isSaffronHindu = selectedTemplate === 'saffron-gold';
             const isTempleGold = selectedTemplate === 'temple-gold';
             const isRubyCrimson = selectedTemplate === 'ruby-crimson';
@@ -2562,7 +2650,8 @@ export default function BiodataBuilder({
             const isRoyalMaroon = selectedTemplate === 'royal-maroon';
             const isDarkTheme = isDarkIslamic || isTealMandap || isIndigoImperial || isRoyalMaroon;
             const useCirclePhoto =
-              photoShape === 'circle' || (photoShape === 'auto' && (isRoyalMaroon || isPastelBloom));
+              photoShape === 'circle' || (photoShape === 'auto' && (isRoyalMaroon || isPastelBloom || isAzureFiligree));
+            const headingVariant: 'underline' | 'pill' = isTerracottaPills ? 'pill' : 'underline';
 
             // Theme Styling Tokens (Preserve user fontFamily on every theme)
             let sheetClasses = `w-full max-w-[560px] rounded-xl shadow-2xl border-2 sm:border-4 p-4 sm:p-8 space-y-2.5 sm:space-y-3 transition-all duration-200 relative overflow-hidden`;
@@ -2620,6 +2709,60 @@ export default function BiodataBuilder({
               colonColor = 'text-amber-400 font-bold';
               valueColor = 'text-white font-semibold';
               photoBorder = '#facc15';
+            } else if (isTerracottaPills) {
+              sheetClasses += ' bg-[#fffdf9] text-slate-900 border-[#c2410c] shadow-orange-900/10';
+              borderHex = '#c2410c';
+              headingColor = '#7c2d12';
+              headingBorderColor = '#9a3412';
+              labelColor = 'text-[#7c2d12] font-bold';
+              colonColor = 'text-[#c2410c] font-bold';
+              valueColor = 'text-slate-800 font-medium';
+              photoBorder = '#c2410c';
+            } else if (isGoldenJaali) {
+              sheetClasses += ' bg-[#fffef9] text-slate-900 border-transparent shadow-amber-900/10';
+              borderHex = 'transparent';
+              headingColor = '#92400e';
+              headingBorderColor = 'rgba(217, 119, 6, 0.35)';
+              labelColor = 'text-amber-950 font-bold';
+              colonColor = 'text-amber-700 font-bold';
+              valueColor = 'text-slate-800 font-medium';
+              photoBorder = '#d97706';
+            } else if (isAzureFiligree) {
+              sheetClasses = `w-full max-w-[560px] rounded-xl shadow-2xl border-[8px] sm:border-[12px] border-[#dbeafe] bg-[#f8fcff] text-slate-900 p-5 sm:p-8 space-y-2.5 sm:space-y-3 transition-all duration-200 relative overflow-hidden`;
+              borderHex = '#dbeafe';
+              headingColor = '#1d4ed8';
+              headingBorderColor = 'rgba(37, 99, 235, 0.3)';
+              labelColor = 'text-blue-950 font-bold';
+              colonColor = 'text-blue-600 font-bold';
+              valueColor = 'text-slate-800 font-medium';
+              photoBorder = '#1d4ed8';
+            } else if (isIndigoWaterbloom) {
+              sheetClasses += ' bg-gradient-to-br from-[#eef2ff]/70 via-[#ffffff] to-[#eff6ff] text-slate-900 border-transparent shadow-indigo-900/10';
+              borderHex = 'transparent';
+              headingColor = '#1e3a8a';
+              headingBorderColor = 'rgba(30, 58, 138, 0.3)';
+              labelColor = 'text-indigo-950 font-bold';
+              colonColor = 'text-indigo-600 font-bold';
+              valueColor = 'text-slate-800 font-medium';
+              photoBorder = '#3730a3';
+            } else if (isSlateRibbon) {
+              sheetClasses += ' bg-white text-slate-900 border-transparent shadow-slate-900/10';
+              borderHex = 'transparent';
+              headingColor = '#334155';
+              headingBorderColor = 'rgba(71, 85, 105, 0.35)';
+              labelColor = 'text-slate-800 font-bold';
+              colonColor = 'text-slate-500 font-bold';
+              valueColor = 'text-slate-900 font-medium';
+              photoBorder = '#475569';
+            } else if (isBronzeMeander) {
+              sheetClasses += ' bg-[#fdfbf7] text-stone-900 border-[#a18068] shadow-stone-900/10';
+              borderHex = '#a18068';
+              headingColor = '#6b4423';
+              headingBorderColor = 'rgba(139, 94, 60, 0.38)';
+              labelColor = 'text-[#4a2e16] font-bold';
+              colonColor = 'text-[#8b5e3c] font-bold';
+              valueColor = 'text-stone-800 font-medium';
+              photoBorder = '#8b5e3c';
             } else if (isSaffronHindu) {
               sheetClasses += ' bg-[#fcf9f2] text-slate-800 border-amber-600/90 shadow-amber-900/10';
               borderHex = '#c2410c';
@@ -2702,6 +2845,40 @@ export default function BiodataBuilder({
                 {/* 1e. Indigo Imperial Gold Corners */}
                 {isIndigoImperial && <CornerFiligree />}
 
+                {/* 1f. Golden Scalloped Lace Valance */}
+                {isGoldenJaali && <GoldenJaaliValance />}
+
+                {/* 1g. Sky Matte Baroque Filigree Frame & Corners */}
+                {isAzureFiligree && (
+                  <>
+                    <div
+                      className="absolute inset-1.5 sm:inset-2 rounded-lg border border-slate-700/75 pointer-events-none z-0"
+                      aria-hidden="true"
+                    />
+                    <AzureBaroqueCorners />
+                  </>
+                )}
+
+                {/* 1h. Sapphire Ink Botanical Corner Sprays */}
+                {isIndigoWaterbloom && <IndigoWaterbloomSprays />}
+
+                {/* 1i. Nordic Slate Ribbon Header */}
+                {isSlateRibbon && <SlateRibbonHeader headerText={data.headerText} fontFamily={headingFont} />}
+
+                {/* 1j. Antique Bronze Geometric Frame & Hairline */}
+                {isBronzeMeander && (
+                  <>
+                    <div
+                      className="absolute inset-2.5 rounded-lg border border-[#a18068]/35 pointer-events-none z-0"
+                      aria-hidden="true"
+                    />
+                    <BronzeMeanderCorners />
+                  </>
+                )}
+
+                {/* 1k. Terracotta Pill Heritage Subtle Lotus Watermark */}
+                {isTerracottaPills && <TerracottaLotusCornerWatermark />}
+
                 {/* 2. Hindu Saffron Ganesha Watermark & Corner Filigrees */}
                 {isSaffronHindu && (
                   <>
@@ -2749,24 +2926,26 @@ export default function BiodataBuilder({
                   </div>
                 ) : (
                   <div className="text-center relative z-10" style={{ fontFamily: headingFont }}>
-                    <div
-                      className={`text-xs sm:text-sm font-extrabold tracking-widest uppercase mb-1 ${
-                        isDarkTheme
-                          ? 'text-amber-300'
-                          : isRoyalMaroon
-                          ? 'text-amber-300'
-                          : ''
-                      }`}
-                      style={{
-                        color:
-                          !isDarkTheme && !isRoyalMaroon
-                            ? currentTemplate.secondaryColor
-                            : undefined,
-                        fontFamily: headingFont
-                      }}
-                    >
-                      {data.headerText}
-                    </div>
+                    {!isSlateRibbon && (
+                      <div
+                        className={`text-xs sm:text-sm font-extrabold tracking-widest uppercase mb-1 ${
+                          isDarkTheme
+                            ? 'text-amber-300'
+                            : isRoyalMaroon
+                            ? 'text-amber-300'
+                            : ''
+                        }`}
+                        style={{
+                          color:
+                            !isDarkTheme && !isRoyalMaroon
+                              ? currentTemplate.secondaryColor
+                              : undefined,
+                          fontFamily: headingFont
+                        }}
+                      >
+                        {data.headerText}
+                      </div>
+                    )}
                     <div
                       className="section-title-container pb-1 mb-2"
                       style={{
@@ -2798,7 +2977,7 @@ export default function BiodataBuilder({
                   </div>
                 )}
 
-                {/* Royal Centered Mandala Avatar Variant */}
+                {/* Royal Centered Mandala Avatar Variant OR Sky Matte Baroque Centered Circle Avatar Variant */}
                 {isRoyalMaroon && photoShape !== 'rect' ? (
                   <div className="text-center pt-1 pb-2 space-y-2 relative z-10">
                     {data.photoUrl ? (
@@ -2873,9 +3052,51 @@ export default function BiodataBuilder({
                       )}
                     </div>
                   </div>
+                ) : isAzureFiligree && photoShape !== 'rect' ? (
+                  <div className="text-center pt-1 pb-2 space-y-1.5 relative z-10">
+                    {data.photoUrl ? (
+                      <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-blue-700 shadow-md mx-auto ring-4 ring-sky-200/70">
+                        <img
+                          src={data.photoUrl}
+                          alt={data.fullName || 'Profile'}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab('photo');
+                          setMobileTab('edit');
+                        }}
+                        title="Click to upload photo"
+                        className="photo-placeholder-empty no-print w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-dashed border-blue-400 bg-white/80 text-blue-500 flex flex-col items-center justify-center mx-auto cursor-pointer hover:opacity-80 transition"
+                      >
+                        <ImageIcon className="w-6 h-6 mb-1 opacity-60" />
+                        <span className="text-[10px] font-sans font-medium">{t.photoPlaceholder}</span>
+                      </button>
+                    )}
+                    <div
+                      className="text-lg sm:text-xl font-black text-blue-900 tracking-wide"
+                      style={{ fontFamily: headingFont }}
+                    >
+                      {data.fullName || (language === 'bn' ? 'আপনার নাম' : 'Full Name')}
+                    </div>
+                    <div className="text-xs text-slate-600 font-medium">
+                      {data.dob && <span>{t.lblDob} {data.dob}{data.birthTime ? ` (${data.birthTime})` : ''}</span>}
+                      {data.height && <span> • {t.lblHeight} {data.height}</span>}
+                    </div>
+                    {(data.education || data.jobTitle || data.companyName) && (
+                      <div className="text-xs font-semibold text-blue-800">
+                        {data.education}
+                        {data.education && (data.jobTitle || data.companyName) ? ' • ' : ''}
+                        {data.jobTitle && data.companyName ? `${data.jobTitle} (${data.companyName})` : data.jobTitle || data.companyName}
+                      </div>
+                    )}
+                  </div>
                 ) : (
-                  /* Standard Top-Right Photo Layout */
-                  <div className="flex items-start justify-between gap-4 pt-1 relative z-10">
+                  /* Standard Top-Right Photo Layout (or Top-Left Portrait for Terracotta Pill Heritage) */
+                  <div className={`flex items-start justify-between gap-4 pt-1 relative z-10 ${isTerracottaPills ? 'flex-row-reverse' : ''}`}>
                     <div className="flex-1 space-y-1">
                       <div
                         className={`text-lg sm:text-xl font-black tracking-tight leading-snug break-words ${
@@ -2974,7 +3195,7 @@ export default function BiodataBuilder({
 
                 {/* Section 1: Personal & Physical Details */}
                 <div className="space-y-1 text-xs relative z-10">
-                  <SectionHeading title={t.personalDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} />
+                  <SectionHeading title={t.personalDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} variant={headingVariant} />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[11px]">
                     <KeyValueRow label={t.lblBirthPlace} value={data.birthPlace} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                     <KeyValueRow label={t.lblBloodGroup} value={data.bloodGroup} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
@@ -2988,7 +3209,7 @@ export default function BiodataBuilder({
                 {isMuslim ? (
                   (data.religion || data.sect || data.caste || data.namaz || data.roza || data.quran) && (
                     <div className="space-y-1 text-xs relative z-10">
-                      <SectionHeading title={t.islamicDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} />
+                      <SectionHeading title={t.islamicDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} variant={headingVariant} />
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[11px]">
                         <KeyValueRow label={t.lblReligion} value={data.religion} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                         <KeyValueRow label={t.lblSect} value={data.sect} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
@@ -3002,7 +3223,7 @@ export default function BiodataBuilder({
                 ) : (
                   (data.religion || data.caste || data.subCaste || data.gotra || data.rashi || data.nakshatra || data.manglik) && (
                     <div className="space-y-1 text-xs relative z-10">
-                      <SectionHeading title={t.horoscopeDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} />
+                      <SectionHeading title={t.horoscopeDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} variant={headingVariant} />
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[11px]">
                         <KeyValueRow label={t.lblReligion} value={data.religion} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
                         <KeyValueRow label={t.lblCaste} value={data.caste && data.subCaste ? `${data.caste} (${data.subCaste})` : data.caste || data.subCaste} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} />
@@ -3017,7 +3238,7 @@ export default function BiodataBuilder({
 
                 {/* Section 3: Education & Career Details */}
                 <div className="space-y-1 text-xs relative z-10">
-                  <SectionHeading title={t.educationDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} />
+                  <SectionHeading title={t.educationDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} variant={headingVariant} />
                   <div className="space-y-0.5 text-[11px]">
                     <KeyValueRow label={t.lblEducation} value={data.education && data.collegeUniversity ? `${data.education} (${data.collegeUniversity})` : data.education || data.collegeUniversity} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
                     <KeyValueRow label={t.lblOccupation} value={data.occupation} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
@@ -3029,7 +3250,7 @@ export default function BiodataBuilder({
 
                 {/* Section 4: Family Details */}
                 <div className="space-y-1 text-xs relative z-10">
-                  <SectionHeading title={t.familyDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} />
+                  <SectionHeading title={t.familyDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} variant={headingVariant} />
                   <div className="space-y-0.5 text-[11px]">
                     <KeyValueRow label={t.lblFather} value={data.fatherName} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
                     <KeyValueRow label={t.lblFatherOccupation} value={data.fatherOccupation} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
@@ -3045,7 +3266,7 @@ export default function BiodataBuilder({
 
                 {/* Section 5: Contact Details */}
                 <div className="space-y-1 text-xs relative z-10">
-                  <SectionHeading title={t.contactDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} />
+                  <SectionHeading title={t.contactDetails} color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} variant={headingVariant} />
                   <div className="space-y-0.5 text-[11px]">
                     <KeyValueRow label={t.lblContactPerson} value={data.contactPerson} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
                     <KeyValueRow label={t.lblPhone} value={data.primaryPhone} labelColor={labelColor} colonColor={colonColor} valueColor={valueColor} labelWidth="w-28 min-[380px]:w-36 sm:w-44" />
@@ -3058,7 +3279,7 @@ export default function BiodataBuilder({
                 {/* Section 6: Custom Additional Details (only if user added non-empty extra fields) */}
                 {(data.customFields || []).some((cf) => cf.label.trim() && cf.value.trim()) && (
                   <div className="space-y-1 text-xs relative z-10">
-                    <SectionHeading title="Additional Details" color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} />
+                    <SectionHeading title="Additional Details" color={headingColor} borderColor={headingBorderColor} fontFamily={headingFont} variant={headingVariant} />
                     <div className="space-y-0.5 text-[11px]">
                       {(data.customFields || [])
                         .filter((cf) => cf.label.trim() && cf.value.trim())
@@ -3080,6 +3301,8 @@ export default function BiodataBuilder({
                 {/* Bottom Decorative Footers */}
                 {isEmeraldIslamic && <IslamicFloralFooter />}
                 {isIndigoImperial && <IndigoGoldCrestFooter />}
+                {isGoldenJaali && <GoldenJaaliFooter />}
+                {isSlateRibbon && <SlateRibbonFooter />}
               </div>
             );
           })()}

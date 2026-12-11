@@ -71,11 +71,19 @@ export interface CustomFieldItem {
   value: string;
 }
 
+export type TemplateCategory = 'traditional' | 'modern' | 'floral' | 'royal' | 'nikah';
+
 export type TemplateId =
   | 'royal-maroon'
   | 'teal-mandap'
   | 'pastel-bloom'
   | 'indigo-imperial'
+  | 'terracotta-pills'
+  | 'golden-jaali'
+  | 'azure-filigree'
+  | 'indigo-waterbloom'
+  | 'slate-ribbon'
+  | 'bronze-meander'
   | 'saffron-gold'
   | 'temple-gold'
   | 'ruby-crimson'
@@ -91,6 +99,7 @@ export interface BiodataTemplate {
   id: TemplateId;
   name: string;
   description: string;
+  category: TemplateCategory;
   primaryColor: string;
   secondaryColor: string;
   borderColor: string;
@@ -103,6 +112,7 @@ export const BIODATA_TEMPLATES: BiodataTemplate[] = [
     id: 'royal-maroon',
     name: 'Royal Imperial (Velvet Maroon)',
     description: 'Deep velvet damask, ornate circular mandala frame around photo, royal quote & golden filigree dividers',
+    category: 'royal',
     primaryColor: '#881337',
     secondaryColor: '#f59e0b',
     borderColor: '#b45309',
@@ -113,6 +123,7 @@ export const BIODATA_TEMPLATES: BiodataTemplate[] = [
     id: 'teal-mandap',
     name: 'Peacock Mandap Heritage (Marigold)',
     description: 'Deep peacock-teal card adorned with festive marigold flower garlands, subtle lotus mandala watermark & warm gold type',
+    category: 'royal',
     primaryColor: '#064e3b',
     secondaryColor: '#fbbf24',
     borderColor: '#f59e0b',
@@ -123,6 +134,7 @@ export const BIODATA_TEMPLATES: BiodataTemplate[] = [
     id: 'pastel-bloom',
     name: 'Blush Mint Botanical (Floral)',
     description: 'Fresh mint-champagne wash with delicate watercolor rose sprays in opposite corners & optional circular portrait frame',
+    category: 'floral',
     primaryColor: '#0f766e',
     secondaryColor: '#e11d48',
     borderColor: '#6ee7b7',
@@ -133,6 +145,7 @@ export const BIODATA_TEMPLATES: BiodataTemplate[] = [
     id: 'indigo-imperial',
     name: 'Midnight Sapphire & Gold Crest',
     description: 'Rich midnight indigo card featuring glowing antique gold borders, sacred Om crest & golden diamond flourish footer',
+    category: 'royal',
     primaryColor: '#1e1b4b',
     secondaryColor: '#facc15',
     borderColor: '#eab308',
@@ -140,9 +153,76 @@ export const BIODATA_TEMPLATES: BiodataTemplate[] = [
     badge: 'Midnight Gold ✨'
   },
   {
+    id: 'terracotta-pills',
+    name: 'Saffron Terracotta & Pill Badges',
+    description: 'Distinctive top-left portrait layout, burnt-sienna outer border, subtle corner mandala & crisp solid pill section headers',
+    category: 'traditional',
+    primaryColor: '#7c2d12',
+    secondaryColor: '#c2410c',
+    borderColor: '#c2410c',
+    bgGradient: 'from-[#fffdf9] via-white to-orange-50/30',
+    badge: 'Terracotta Pill 🏺'
+  },
+  {
+    id: 'golden-jaali',
+    name: 'Golden Scalloped Lace (Borderless Ivory)',
+    description: 'Minimalist borderless warm ivory sheet crowned by an intricate antique-gold scalloped lace valance & delicate footer trim',
+    category: 'modern',
+    primaryColor: '#92400e',
+    secondaryColor: '#d97706',
+    borderColor: '#d97706',
+    bgGradient: 'from-[#fffef9] via-white to-amber-50/20',
+    badge: 'Golden Lace ⚜️'
+  },
+  {
+    id: 'azure-filigree',
+    name: 'Sky Matte Baroque Filigree',
+    description: 'Soft powder sky-blue outer frame housing a crisp rounded inner card with baroque corner scrollwork & circular portrait',
+    category: 'floral',
+    primaryColor: '#1d4ed8',
+    secondaryColor: '#0284c7',
+    borderColor: '#7dd3fc',
+    bgGradient: 'from-[#e0f2fe] via-[#f0f9ff] to-[#e0f2fe]',
+    badge: 'Azure Circle 💠'
+  },
+  {
+    id: 'indigo-waterbloom',
+    name: 'Sapphire Ink Botanicals (Borderless)',
+    description: 'Airy borderless porcelain sheet accented with layered indigo-cobalt botanical blossoms in opposite corners & crisp navy type',
+    category: 'floral',
+    primaryColor: '#1e3a8a',
+    secondaryColor: '#3b82f6',
+    borderColor: '#6366f1',
+    bgGradient: 'from-[#eef2ff]/60 via-white to-[#eff6ff]',
+    badge: 'Indigo Bloom 💙'
+  },
+  {
+    id: 'slate-ribbon',
+    name: 'Nordic Slate Ribbon (Minimal Editorial)',
+    description: 'Clean architectural layout anchored by slate-blue top and bottom horizontal bands, vector emblem & ultra-readable type',
+    category: 'modern',
+    primaryColor: '#334155',
+    secondaryColor: '#475569',
+    borderColor: '#475569',
+    bgGradient: 'from-white via-slate-50/30 to-white',
+    badge: 'Editorial Slate 🏛️'
+  },
+  {
+    id: 'bronze-meander',
+    name: 'Antique Bronze Geometric Frame',
+    description: 'Warm linen paper with stepped bronze geometric corner fretwork & classic refined double hairline borders for clean printing',
+    category: 'traditional',
+    primaryColor: '#6b4423',
+    secondaryColor: '#8b5e3c',
+    borderColor: '#a18068',
+    bgGradient: 'from-[#fdfbf7] via-white to-stone-50/40',
+    badge: 'Bronze Classic 📜'
+  },
+  {
     id: 'saffron-gold',
     name: 'Vedic Traditional (Ganesha Watermark)',
     description: 'Warm ivory parchment with sacred Sri Ganeshay Namah calligraphy header and subtle Lord Ganesha line watermark',
+    category: 'traditional',
     primaryColor: '#c2410c',
     secondaryColor: '#d97706',
     borderColor: '#ea580c',
@@ -153,6 +233,7 @@ export const BIODATA_TEMPLATES: BiodataTemplate[] = [
     id: 'temple-gold',
     name: 'Divine Temple Gold (Kanjeevaram)',
     description: 'Warm sacred golden ivory parchment with temple pillar borders, deepam motifs & traditional South Indian Vedic elegance',
+    category: 'traditional',
     primaryColor: '#854d0e',
     secondaryColor: '#ca8a04',
     borderColor: '#b45309',
@@ -163,6 +244,7 @@ export const BIODATA_TEMPLATES: BiodataTemplate[] = [
     id: 'ruby-crimson',
     name: 'Royal Rajasthani Crimson (Sindoor & Zari)',
     description: 'Auspicious Sindoor Red with gleaming gold zari borders, royal jaali filigree & heritage floral corner motifs',
+    category: 'traditional',
     primaryColor: '#9f1239',
     secondaryColor: '#d97706',
     borderColor: '#e11d48',
@@ -173,6 +255,7 @@ export const BIODATA_TEMPLATES: BiodataTemplate[] = [
     id: 'regal-blue',
     name: 'Regal Navy & Gold',
     description: 'Sophisticated & Prestigious Royal Blue with Elegant Gold Borders',
+    category: 'royal',
     primaryColor: '#1e3a8a',
     secondaryColor: '#b45309',
     borderColor: '#d97706',
@@ -183,6 +266,7 @@ export const BIODATA_TEMPLATES: BiodataTemplate[] = [
     id: 'rose-gold',
     name: 'Rose Gold & Floral Pastel',
     description: 'Chic, Modern & Delicate Pastel Floral Palette (Popular with Brides)',
+    category: 'floral',
     primaryColor: '#be123c',
     secondaryColor: '#f43f5e',
     borderColor: '#fb7185',
@@ -193,6 +277,7 @@ export const BIODATA_TEMPLATES: BiodataTemplate[] = [
     id: 'peacock-teal',
     name: 'Royal Peacock Teal & Gold',
     description: 'Majestic Peacock Teal with Antique Golden Accents & Imperial Heritage Borders',
+    category: 'royal',
     primaryColor: '#0f766e',
     secondaryColor: '#b45309',
     borderColor: '#0d9488',
@@ -203,6 +288,7 @@ export const BIODATA_TEMPLATES: BiodataTemplate[] = [
     id: 'lavender-blossom',
     name: 'Modern Lavender Luxe (Elite Pastel)',
     description: 'Contemporary lilac & soft orchid palette with champagne accents, tailored for modern NRI & urban professionals',
+    category: 'floral',
     primaryColor: '#581c87',
     secondaryColor: '#9333ea',
     borderColor: '#a855f7',
@@ -213,6 +299,7 @@ export const BIODATA_TEMPLATES: BiodataTemplate[] = [
     id: 'classic-elegance',
     name: 'Classic Monochrome Crisp',
     description: 'Ultra Clean, Formal & High-Contrast Layout for Perfect Physical Printing',
+    category: 'modern',
     primaryColor: '#0f172a',
     secondaryColor: '#475569',
     borderColor: '#334155',
@@ -223,6 +310,7 @@ export const BIODATA_TEMPLATES: BiodataTemplate[] = [
     id: 'emerald-divine',
     name: 'Muslim Nikah (Emerald & Lanterns)',
     description: 'Dark emerald green with golden mosque dome arch, hanging fanous lanterns, Bismillah calligraphy & floral footer',
+    category: 'nikah',
     primaryColor: '#064e3b',
     secondaryColor: '#d4af37',
     borderColor: '#d4af37',
@@ -233,6 +321,7 @@ export const BIODATA_TEMPLATES: BiodataTemplate[] = [
     id: 'sapphire-noor',
     name: 'Islamic Royal Noor (Midnight Sapphire)',
     description: 'Regal midnight sapphire blue with golden crescent moon, arabesque geometric star border & Bismillah header',
+    category: 'nikah',
     primaryColor: '#172554',
     secondaryColor: '#facc15',
     borderColor: '#3b82f6',

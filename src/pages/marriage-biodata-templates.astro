@@ -1,0 +1,228 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TemplateGallery from '../components/TemplateGallery.astro';
+import { BIODATA_TEMPLATES } from '../lib/biodata-types';
+import { Sparkles, CheckCircle2, Printer, Smartphone, ShieldCheck } from 'lucide-react';
+
+const siteUrl = 'https://freemarriagebiodatamaker.com';
+
+const templateFaqs = [
+  {
+    q: 'Are all 20 marriage biodata templates genuinely 100% free with zero watermarks?',
+    a: 'Yes. Every template in this collection—including Peacock Mandap Heritage, Saffron Terracotta & Pill Badges, Blush Mint Botanical, Sky Matte Baroque Filigree, Golden Scalloped Lace, and Islamic Nikah Emerald—exports to print-ready A4 PDF and HD PNG image completely free with no watermarks, no account login, and no hidden paywalls.'
+  },
+  {
+    q: 'Can I use these templates without uploading a photograph?',
+    a: 'Yes. If you leave the photo blank, our generator displays the Add Photo helper only in the live screen preview and automatically removes the dashed box from your downloaded PDF, HD image, and printout so your biodata looks complete without awkward empty boxes.'
+  },
+  {
+    q: 'Can I switch between a rectangular portrait photo and a circular profile frame?',
+    a: 'Yes. Use the 1-click Photo Frame selector (Auto, Portrait Box, or Circle Frame) right above the live preview sheet or inside the Photo tab to switch between traditional rectangular portraits and circular avatar frames on any of the 20 templates.'
+  },
+  {
+    q: 'Which biodata templates are best for low-ink home printing vs WhatsApp sharing?',
+    a: 'For home or office laser/inkjet printing on crisp white paper, choose Classic Monochrome Crisp, Nordic Slate Ribbon, Golden Scalloped Lace, Antique Bronze Geometric Frame, or Sapphire Ink Botanicals. For sharing on WhatsApp and digital family groups, dark jewel-tone cards like Royal Imperial, Peacock Mandap Heritage, Midnight Sapphire & Gold Crest, and Muslim Nikah Emerald stand out vividly.'
+  },
+  {
+    q: 'Are all templates original and safe from copyright issues?',
+    a: 'Yes. Every border, floral spray, marquee filigree, scalloped lace pattern, marigold toran, and lotus mandala is custom-crafted directly in clean vector geometry without stock watermarks or third-party templates, giving families worry-free personal use.'
+  },
+  {
+    q: 'Can I create templates in Hindi, Marathi, or Bengali script?',
+    a: 'Yes. Inside the builder you can switch between English, Bengali (বাংলা), Hindi (हिन्दी), and Marathi (मराठी) labels and fonts with regional Devanagari and Bengali serif typography supported across all 20 templates.'
+  },
+  {
+    q: 'Do custom fields like Hobbies, Partner Expectations, or Mama details work across every design?',
+    a: 'Yes. Inside the Contact & Extra Fields tab you can add unlimited custom rows such as Hobbies, Partner Expectations, Maternal Uncle (Mama), or Property details, and every template renders them cleanly under an Additional Details section.'
+  }
+];
+
+const templatesCollectionSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      'name': '20 Free Marriage Biodata Templates — Traditional, Floral, Modern & Nikah',
+      'description': 'Browse 20 original copyright-free Indian marriage biodata templates with and without photo. Customize online in English, Hindi, Marathi & Bengali and download A4 PDF or HD image free.',
+      'url': `${siteUrl}/marriage-biodata-templates`,
+      'mainEntity': {
+        '@type': 'ItemList',
+        'numberOfItems': BIODATA_TEMPLATES.length,
+        'itemListElement': BIODATA_TEMPLATES.map((tmpl, idx) => ({
+          '@type': 'ListItem',
+          'position': idx + 1,
+          'name': tmpl.name,
+          'description': tmpl.description,
+          'url': `${siteUrl}/?template=${tmpl.id}#builder`
+        }))
+      }
+    },
+    {
+      '@type': 'FAQPage',
+      'mainEntity': templateFaqs.map((item) => ({
+        '@type': 'Question',
+        'name': item.q,
+        'acceptedAnswer': {
+          '@type': 'Answer',
+          'text': item.a
+        }
+      }))
+    }
+  ]
+};
+---
+
+<Layout
+  title="20 Free Marriage Biodata Templates (A4 PDF & HD Image) | No Watermark"
+  description="Explore 20 original copyright-free marriage biodata templates for boys and girls—Traditional Hindu, Floral Pastel, Modern Minimalist, Royal Dark & Muslim Nikah. Edit free & download A4 PDF."
+  keywords="marriage biodata templates, marriage biodata design free download, indian wedding biodata templates pdf, simple biodata format for marriage, modern marriage biodata template without watermark, floral biodata design, hindu marriage biodata template, muslim nikah biodata template"
+  breadcrumbs={[{ name: 'Marriage Biodata Templates', url: '/marriage-biodata-templates' }]}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(templatesCollectionSchema)} />
+
+  <section class="no-print bg-gradient-to-b from-rose-50/80 via-amber-50/40 to-slate-100/60 border-b border-rose-100 py-8 sm:py-12">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 text-center space-y-4">
+      <div class="inline-flex items-center gap-2 bg-rose-100 text-rose-900 border border-rose-200 px-3.5 py-1 rounded-full text-xs font-bold">
+        <Sparkles class="w-3.5 h-3.5 text-rose-700" />
+        <span>20 Original Designer Layouts • 100% Copyright-Free</span>
+      </div>
+
+      <h1 class="text-2xl min-[360px]:text-3xl sm:text-5xl font-black text-slate-900 tracking-tight font-serif">
+        Marriage Biodata <span class="text-rose-700">Templates Collection</span>
+      </h1>
+
+      <p class="max-w-3xl mx-auto text-slate-600 text-sm sm:text-base leading-relaxed">
+        Browse 20 custom-crafted Indian matrimonial biodata designs—spanning Traditional Ceremonial cards, Low-Ink Borderless print sheets, Floral Pastel portraits, Dark Jewel-Tone layouts, and Islamic Nikah templates. Click any design to load it directly in our free builder.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-slate-700 pt-1">
+        <span class="inline-flex items-center gap-1.5"><CheckCircle2 class="w-4 h-4 text-emerald-600" /> Works With &amp; Without Photo</span>
+        <span class="inline-flex items-center gap-1.5"><CheckCircle2 class="w-4 h-4 text-emerald-600" /> Zero Watermarks Ever</span>
+        <span class="inline-flex items-center gap-1.5"><CheckCircle2 class="w-4 h-4 text-emerald-600" /> A4 PDF &amp; WhatsApp PNG</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10 w-full max-w-full overflow-hidden">
+    <TemplateGallery lang="en" formatType="all" showDirectoryLink={false} />
+
+    {/* Style Selection & Print vs Digital Guidance */}
+    <section class="bg-white rounded-2xl p-6 sm:p-10 border border-slate-200/80 shadow-md space-y-8">
+      <div class="max-w-3xl space-y-2">
+        <span class="text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded-full uppercase tracking-wider">
+          Template Style Guide
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 font-serif">
+          How to Pick the Best Marriage Biodata Template
+        </h2>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Different families view matrimonial biodatas in different ways—either printed on crisp A4 paper for in-person meetings or opened fullscreen on WhatsApp. Pick a layout that fits your sharing method and community traditions:
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="p-5 rounded-2xl bg-amber-50/60 border border-amber-200/70 space-y-2">
+          <div class="inline-flex items-center gap-2 text-amber-900 font-bold text-base">
+            <Printer class="w-4 h-4 text-amber-700" />
+            <span>For Crisp Home Printing</span>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed">
+            White and ivory background templates such as <strong>Golden Scalloped Lace</strong>, <strong>Nordic Slate Ribbon</strong>, <strong>Classic Monochrome Crisp</strong>, <strong>Antique Bronze Geometric Frame</strong>, and <strong>Saffron Terracotta</strong> conserve ink while looking clean and formal on A4 paper.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-teal-50/60 border border-teal-200/70 space-y-2">
+          <div class="inline-flex items-center gap-2 text-teal-950 font-bold text-base">
+            <Smartphone class="w-4 h-4 text-teal-700" />
+            <span>For WhatsApp &amp; Digital Sharing</span>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed">
+            Rich dark jewel-tone templates like <strong>Peacock Mandap Heritage</strong>, <strong>Royal Imperial</strong>, <strong>Midnight Sapphire &amp; Gold Crest</strong>, and <strong>Muslim Nikah Emerald</strong> export at crisp HD resolution with glowing gold contrast on phone screens.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-rose-50/60 border border-rose-200/70 space-y-2">
+          <div class="inline-flex items-center gap-2 text-rose-950 font-bold text-base">
+            <ShieldCheck class="w-4 h-4 text-rose-700" />
+            <span>For Brides &amp; Contemporary Profiles</span>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed">
+            Botanical &amp; matte-framed layouts including <strong>Blush Mint Botanical</strong>, <strong>Sky Matte Baroque Filigree</strong>, <strong>Sapphire Ink Botanicals</strong>, and <strong>Rose Gold Pastel</strong> pair naturally with a circular portrait frame or modern sans-serif typography.
+          </p>
+        </div>
+      </div>
+
+      {/* Style Comparison Table */}
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm border border-slate-200 rounded-xl overflow-hidden">
+          <thead class="bg-slate-900 text-white">
+            <tr>
+              <th class="py-3 px-4 font-bold">Template Family</th>
+              <th class="py-3 px-4 font-bold">Featured Designs</th>
+              <th class="py-3 px-4 font-bold">Ink Usage</th>
+              <th class="py-3 px-4 font-bold">Default Portrait Layout</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white text-slate-700">
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-900">Traditional &amp; Heritage</td>
+              <td class="py-3 px-4">Saffron Terracotta (Pill Badges), Vedic Traditional, Divine Temple Gold, Rajasthani Crimson, Antique Bronze</td>
+              <td class="py-3 px-4">Low – Medium</td>
+              <td class="py-3 px-4">Upper-Right or Upper-Left Portrait Box</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-900">Royal &amp; Dark Jewel</td>
+              <td class="py-3 px-4">Royal Imperial, Peacock Mandap Heritage, Midnight Sapphire &amp; Gold Crest, Regal Navy, Peacock Teal</td>
+              <td class="py-3 px-4">High (Digital / Photo Paper)</td>
+              <td class="py-3 px-4">Centered Mandala Circle or Gold Portrait Box</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-900">Floral &amp; Botanical</td>
+              <td class="py-3 px-4">Blush Mint Botanical, Sky Matte Baroque Filigree, Sapphire Ink Botanicals, Rose Gold, Lavender Luxe</td>
+              <td class="py-3 px-4">Low – Medium</td>
+              <td class="py-3 px-4">Circular Frame or Clean Portrait Box</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-900">Modern &amp; Editorial</td>
+              <td class="py-3 px-4">Golden Scalloped Lace, Nordic Slate Ribbon, Classic Monochrome Crisp</td>
+              <td class="py-3 px-4">Ultra-Low (Best for A4 Print)</td>
+              <td class="py-3 px-4">Upper-Right Rectangular Portrait</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-slate-900">Muslim Nikah</td>
+              <td class="py-3 px-4">Muslim Nikah (Emerald &amp; Lanterns), Islamic Royal Noor (Sapphire), plus Borderless &amp; Floral styles</td>
+              <td class="py-3 px-4">High / Low (Choice)</td>
+              <td class="py-3 px-4">Upper-Right Portrait or Circle Frame</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {/* Template FAQs */}
+    <section class="bg-white rounded-2xl p-6 sm:p-10 border border-slate-200/80 shadow-md space-y-5">
+      <div class="space-y-1.5">
+        <span class="text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded-full uppercase tracking-wider">
+          Templates FAQ
+        </span>
+        <h2 class="text-2xl font-black text-slate-900 font-serif">
+          Frequently Asked Questions About Our Templates
+        </h2>
+      </div>
+
+      <div class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+        {templateFaqs.map((item, idx) => (
+          <details class="group bg-white p-4 sm:p-5" open={idx === 0}>
+            <summary class="font-bold text-slate-900 text-sm sm:text-base cursor-pointer list-none flex items-center justify-between gap-4">
+              <span>{item.q}</span>
+              <span class="text-rose-700 font-black text-lg leading-none group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <p class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              {item.a}
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </div>
+</Layout>
