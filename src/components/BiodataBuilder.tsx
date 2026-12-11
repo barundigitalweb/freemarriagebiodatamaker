@@ -149,9 +149,9 @@ function SectionHeading({
 }) {
   if (variant === 'pill') {
     return (
-      <div className="section-heading-container" style={{ marginBottom: '6px' }}>
+      <div className="section-heading-container" style={{ marginBottom: '4px' }}>
         <span
-          className="section-heading-pill inline-block rounded-full px-3.5 py-0.5 font-bold text-[10.5px] tracking-wider uppercase leading-snug text-white shadow-2xs"
+          className="section-heading-pill inline-flex items-center justify-center rounded-full px-3.5 pt-[4px] pb-[5px] font-bold text-[10px] tracking-wider uppercase leading-tight text-white shadow-2xs"
           style={{ backgroundColor: color, fontFamily }}
         >
           {title}
@@ -888,7 +888,11 @@ export default function BiodataBuilder({
           }
           setData(loadedData);
         }
-        if (parsed?.selectedTemplate) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlTmpl = urlParams.get('template') as TemplateId;
+        const hasValidUrlTmpl = Boolean(urlTmpl && availableTemplates.some((t) => t.id === urlTmpl));
+
+        if (!hasValidUrlTmpl && parsed?.selectedTemplate) {
           // If on non-muslim format and saved template was emerald-divine or sapphire-noor, reset to royal-maroon
           if (!isMuslim && (parsed.selectedTemplate === 'emerald-divine' || parsed.selectedTemplate === 'sapphire-noor')) {
             setSelectedTemplate('royal-maroon');
@@ -1275,22 +1279,23 @@ export default function BiodataBuilder({
       scale: 2.5,
       useCORS: true,
       backgroundColor: '#ffffff',
-      windowWidth: 1200,
+      windowWidth: 1360,
       scrollX: 0,
       scrollY: 0,
       onclone: (clonedDoc) => {
         const el = clonedDoc.getElementById('biodata-preview-sheet');
         if (!el) return;
 
-        // Disable CSS transitions before resizing so html2canvas measures exact updated bounds synchronously
+        // Disable CSS transitions before measuring bounds
         el.style.transition = 'none';
 
         // Remove unuploaded "Add Photo" UI placeholder from exported PDF & HD Image
         el.querySelectorAll('.photo-placeholder-empty').forEach((node) => node.remove());
 
-        el.style.width = '660px';
-        el.style.minWidth = '660px';
-        el.style.maxWidth = '660px';
+        // Match exact desktop 580px width so SVGs, divider rules & corner watermarks span 100% edge-to-edge
+        el.style.width = '580px';
+        el.style.minWidth = '580px';
+        el.style.maxWidth = '580px';
         el.style.padding = '32px';
         el.style.overflow = 'hidden';
         el.style.boxShadow = 'none';
@@ -1298,8 +1303,8 @@ export default function BiodataBuilder({
         // Prevent html2canvas from overlapping divider lines onto heading letters while keeping compact A4 proportion
         el.querySelectorAll('.section-heading-container, .section-title-container').forEach((node) => {
           const htmlEl = node as HTMLElement;
-          htmlEl.style.paddingBottom = '4px';
-          htmlEl.style.marginBottom = '5px';
+          htmlEl.style.paddingBottom = '3px';
+          htmlEl.style.marginBottom = '4px';
         });
 
         el.querySelectorAll('.section-heading-text').forEach((node) => {
@@ -1307,6 +1312,16 @@ export default function BiodataBuilder({
           htmlEl.style.paddingBottom = '2px';
           htmlEl.style.lineHeight = '1.25';
           htmlEl.style.display = 'block';
+        });
+
+        // Give rounded pill section headings generous bottom baseline breathing room in html2canvas
+        el.querySelectorAll('.section-heading-pill').forEach((node) => {
+          const htmlEl = node as HTMLElement;
+          htmlEl.style.display = 'inline-flex';
+          htmlEl.style.alignItems = 'center';
+          htmlEl.style.paddingTop = '3px';
+          htmlEl.style.paddingBottom = '6px';
+          htmlEl.style.lineHeight = '1.25';
         });
 
         el.querySelectorAll('.section-divider-line').forEach((node) => {
@@ -2531,7 +2546,7 @@ export default function BiodataBuilder({
           }`}
         >
           {/* Mobile Back-to-Edit Top Bar */}
-          <div className="no-print lg:hidden w-full max-w-[560px] mb-3 flex items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200 shadow-2xs">
+          <div className="no-print lg:hidden w-full max-w-[580px] mb-3 flex items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200 shadow-2xs">
             <button
               type="button"
               onClick={() => {
@@ -2549,7 +2564,7 @@ export default function BiodataBuilder({
             </span>
           </div>
 
-          <div className="no-print w-full max-w-[560px] flex items-center justify-between mb-3 px-1">
+          <div className="no-print w-full max-w-[580px] flex items-center justify-between mb-3 px-1">
             <span className="text-xs font-bold text-slate-500 uppercase flex items-center gap-1.5">
               <Eye className="w-4 h-4 text-rose-600" />
               {t.livePreview}
@@ -2560,7 +2575,7 @@ export default function BiodataBuilder({
           </div>
 
           {/* Interactive Font Style Selector in Live Screen Preview */}
-          <div className="no-print w-full max-w-[560px] mb-3 p-2.5 bg-white rounded-xl border border-slate-200 shadow-xs">
+          <div className="no-print w-full max-w-[580px] mb-3 p-2.5 bg-white rounded-xl border border-slate-200 shadow-xs">
             <div className="flex items-center justify-between mb-1.5 px-0.5">
               <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                 <Type className="w-3.5 h-3.5 text-rose-600" />
@@ -2654,7 +2669,7 @@ export default function BiodataBuilder({
             const headingVariant: 'underline' | 'pill' = isTerracottaPills ? 'pill' : 'underline';
 
             // Theme Styling Tokens (Preserve user fontFamily on every theme)
-            let sheetClasses = `w-full max-w-[560px] rounded-xl shadow-2xl border-2 sm:border-4 p-4 sm:p-8 space-y-2.5 sm:space-y-3 transition-all duration-200 relative overflow-hidden`;
+            let sheetClasses = `w-full max-w-[580px] rounded-xl shadow-2xl border-2 sm:border-4 p-4 sm:p-8 space-y-2 transition-all duration-200 relative overflow-hidden`;
             let borderHex = currentTemplate.borderColor;
 
             let headingColor = currentTemplate.primaryColor;
@@ -2728,7 +2743,7 @@ export default function BiodataBuilder({
               valueColor = 'text-slate-800 font-medium';
               photoBorder = '#d97706';
             } else if (isAzureFiligree) {
-              sheetClasses = `w-full max-w-[560px] rounded-xl shadow-2xl border-[8px] sm:border-[12px] border-[#dbeafe] bg-[#f8fcff] text-slate-900 p-5 sm:p-8 space-y-2.5 sm:space-y-3 transition-all duration-200 relative overflow-hidden`;
+              sheetClasses = `w-full max-w-[580px] rounded-xl shadow-2xl border-[8px] sm:border-[12px] border-[#dbeafe] bg-[#f8fcff] text-slate-900 p-5 sm:p-8 space-y-2 transition-all duration-200 relative overflow-hidden`;
               borderHex = '#dbeafe';
               headingColor = '#1d4ed8';
               headingBorderColor = 'rgba(37, 99, 235, 0.3)';
@@ -3308,7 +3323,7 @@ export default function BiodataBuilder({
           })()}
 
           {/* Prominent Action & Download Card Directly Below A4 Preview Sheet */}
-          <div className="no-print w-full max-w-[560px] bg-white rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-200/90 mt-4 space-y-3">
+          <div className="no-print w-full max-w-[580px] bg-white rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-200/90 mt-4 space-y-3">
             <div className="flex items-center justify-between text-xs text-slate-500 font-medium px-0.5">
               <span className="flex items-center gap-1.5 text-emerald-700 font-bold">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
