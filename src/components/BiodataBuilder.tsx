@@ -1275,73 +1275,121 @@ export default function BiodataBuilder({
     }
     const html2canvas = (await import('html2canvas')).default;
 
-    return html2canvas(biodataRef.current, {
-      scale: 2.5,
-      useCORS: true,
-      backgroundColor: '#ffffff',
-      windowWidth: 1360,
-      scrollX: 0,
-      scrollY: 0,
-      onclone: (clonedDoc) => {
-        const el = clonedDoc.getElementById('biodata-preview-sheet');
-        if (!el) return;
+    // Clone outside <astro-island> so html2canvas does not treat Astro's hyphenated tag
+    // as a custom Web Component and recursively inline narrow mobile styles onto descendants.
+    const stage = document.createElement('div');
+    stage.id = 'biodata-export-stage';
+    stage.style.position = 'fixed';
+    stage.style.left = '-10000px';
+    stage.style.top = '0px';
+    stage.style.width = '580px';
+    stage.style.maxWidth = 'none';
+    stage.style.zIndex = '-1';
+    stage.style.pointerEvents = 'none';
 
-        // Disable CSS transitions before measuring bounds
-        el.style.transition = 'none';
+    const exportSheet = biodataRef.current.cloneNode(true) as HTMLElement;
+    exportSheet.id = 'biodata-export-sheet';
+    exportSheet.style.transition = 'none';
+    exportSheet.style.width = '580px';
+    exportSheet.style.minWidth = '580px';
+    exportSheet.style.maxWidth = '580px';
+    exportSheet.style.padding = '32px';
+    exportSheet.style.borderWidth = selectedTemplate === 'azure-filigree' ? '12px' : '4px';
+    exportSheet.style.overflow = 'hidden';
+    exportSheet.style.boxShadow = 'none';
+    exportSheet.querySelectorAll('.photo-placeholder-empty').forEach((node) => node.remove());
 
-        // Remove unuploaded "Add Photo" UI placeholder from exported PDF & HD Image
-        el.querySelectorAll('.photo-placeholder-empty').forEach((node) => node.remove());
+    stage.appendChild(exportSheet);
+    document.body.appendChild(stage);
 
-        // Match exact desktop 580px width so SVGs, divider rules & corner watermarks span 100% edge-to-edge
-        el.style.width = '580px';
-        el.style.minWidth = '580px';
-        el.style.maxWidth = '580px';
-        el.style.padding = '32px';
-        el.style.overflow = 'hidden';
-        el.style.boxShadow = 'none';
-
-        // Prevent html2canvas from overlapping divider lines onto heading letters while keeping compact A4 proportion
-        el.querySelectorAll('.section-heading-container, .section-title-container').forEach((node) => {
-          const htmlEl = node as HTMLElement;
-          htmlEl.style.paddingBottom = '3px';
-          htmlEl.style.marginBottom = '4px';
-        });
-
-        el.querySelectorAll('.section-heading-text').forEach((node) => {
-          const htmlEl = node as HTMLElement;
-          htmlEl.style.paddingBottom = '2px';
-          htmlEl.style.lineHeight = '1.25';
-          htmlEl.style.display = 'block';
-        });
-
-        // Give rounded pill section headings generous bottom baseline breathing room in html2canvas
-        el.querySelectorAll('.section-heading-pill').forEach((node) => {
-          const htmlEl = node as HTMLElement;
-          htmlEl.style.display = 'inline-flex';
-          htmlEl.style.alignItems = 'center';
-          htmlEl.style.paddingTop = '3px';
-          htmlEl.style.paddingBottom = '6px';
-          htmlEl.style.lineHeight = '1.25';
-        });
-
-        el.querySelectorAll('.section-divider-line').forEach((node) => {
-          const htmlEl = node as HTMLElement;
-          htmlEl.style.marginTop = '4px';
-          htmlEl.style.marginBottom = '4px';
-          htmlEl.style.display = 'block';
-        });
-
-        el.querySelectorAll('*').forEach((node) => {
-          const htmlEl = node as HTMLElement;
-          if (htmlEl.style) {
-            htmlEl.style.transition = 'none';
-            htmlEl.style.webkitLineClamp = 'unset';
+    try {
+      return await html2canvas(exportSheet, {
+        scale: 2.5,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        windowWidth: 1360,
+        scrollX: 0,
+        scrollY: 0,
+        onclone: (clonedDoc) => {
+          clonedDoc.documentElement.style.maxWidth = 'none';
+          clonedDoc.body.style.maxWidth = 'none';
+          const clonedStage = clonedDoc.getElementById('biodata-export-stage');
+          if (clonedStage) {
+            clonedStage.style.position = 'static';
+            clonedStage.style.left = '0px';
+            clonedStage.style.top = '0px';
+            clonedStage.style.width = '580px';
           }
-        });
 
-        void el.offsetHeight;
+          const el = clonedDoc.getElementById('biodata-export-sheet');
+          if (!el) return;
+
+          el.style.transition = 'none';
+          el.style.width = '580px';
+          el.style.minWidth = '580px';
+          el.style.maxWidth = '580px';
+          el.style.padding = '32px';
+          el.style.borderWidth = selectedTemplate === 'azure-filigree' ? '12px' : '4px';
+          el.style.overflow = 'hidden';
+          el.style.boxShadow = 'none';
+
+          // Reset mobile-viewport SVG dimensions before html2canvas serializes SVG bounds
+          el.querySelectorAll('svg').forEach((svgNode) => {
+            const svgEl = svgNode as SVGElement;
+            if (svgEl.classList.contains('w-full')) {
+              svgEl.style.width = '100%';
+              if (svgEl.classList.contains('h-full')) svgEl.style.height = '100%';
+              else if (svgEl.classList.contains('h-auto')) svgEl.style.height = 'auto';
+            }
+          });
+
+          // Prevent html2canvas from overlapping divider lines onto heading letters while keeping compact A4 proportion
+          el.querySelectorAll('.section-heading-container, .section-title-container').forEach((node) => {
+            const htmlEl = node as HTMLElement;
+            htmlEl.style.paddingBottom = '3px';
+            htmlEl.style.marginBottom = '4px';
+          });
+
+          el.querySelectorAll('.section-heading-text').forEach((node) => {
+            const htmlEl = node as HTMLElement;
+            htmlEl.style.paddingBottom = '2px';
+            htmlEl.style.lineHeight = '1.25';
+            htmlEl.style.display = 'block';
+          });
+
+          // Give rounded pill section headings generous bottom baseline breathing room in html2canvas
+          el.querySelectorAll('.section-heading-pill').forEach((node) => {
+            const htmlEl = node as HTMLElement;
+            htmlEl.style.display = 'inline-flex';
+            htmlEl.style.alignItems = 'center';
+            htmlEl.style.paddingTop = '3px';
+            htmlEl.style.paddingBottom = '6px';
+            htmlEl.style.lineHeight = '1.25';
+          });
+
+          el.querySelectorAll('.section-divider-line').forEach((node) => {
+            const htmlEl = node as HTMLElement;
+            htmlEl.style.marginTop = '4px';
+            htmlEl.style.marginBottom = '4px';
+            htmlEl.style.display = 'block';
+          });
+
+          el.querySelectorAll('*').forEach((node) => {
+            const htmlEl = node as HTMLElement;
+            if (htmlEl.style) {
+              htmlEl.style.transition = 'none';
+              htmlEl.style.webkitLineClamp = 'unset';
+            }
+          });
+
+          void el.offsetHeight;
+        }
+      });
+    } finally {
+      if (stage.parentNode) {
+        stage.parentNode.removeChild(stage);
       }
-    });
+    }
   };
 
   // Dynamically Imported Export for Maximum Core Web Vitals Performance
